@@ -3,9 +3,6 @@ uvicorn
 pydantic
 motor
 chromadb
-umap-learn
-hdbscan
 spacy
 gliner
 sumy
-beautifulsoup4
