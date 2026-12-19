@@ -110,9 +110,20 @@ class SummarizationService:
                                 or workspace["locations"]
                             )
                         ]
-                        uncertainty_statements = self._list_field(
-                            llm_result.get("uncertainty_statements")
-                        ) or workspace["uncertainty_statements"]
+                        uncertainty_statements = [
+                            str(
+                                item.get("statement")
+                                or item.get("uncertainty_statement")
+                                or item.get("text")
+                                or item
+                            )
+                            if isinstance(item, dict)
+                            else str(item)
+                            for item in (
+                                self._list_field(llm_result.get("uncertainty_statements"))
+                                or workspace["uncertainty_statements"]
+                            )
+                        ]
                         source_refs = workspace["source_refs"]
                     else:
                         logger.warning(

@@ -426,11 +426,11 @@ export function LogoMark({ size = 20, className = "" }) {
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      aria-hidden="true"
     >
       <circle cx="12" cy="12" r="9" />
-      <polygon points="12 3 15 9 21 12 15 15 12 21 9 15 3 12 9 9 12 3" fill="#C96A4A" stroke="#C96A4A" />
-      <circle cx="12" cy="12" r="1.5" fill="#FFFFFF" />
+      <polygon points="12 3 15 9 21 12 15 15 12 21 9 15 3 12 9 9 12 3" fill="currentColor" stroke="currentColor" />
+      <circle cx="12" cy="12" r="1.5" fill="var(--surface)" />
     </svg>
   );
 }

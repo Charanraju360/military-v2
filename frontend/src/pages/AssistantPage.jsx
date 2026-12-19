@@ -3,16 +3,10 @@ import { apiClient } from "../api/client";
 import Navbar, { navigate } from "../components/Navbar";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
-import Card from "../components/ui/Card";
 import {
-  AlertCircleIcon,
   ArrowRightIcon,
   AssistantIcon,
   ChevronRightIcon,
-  ExternalLinkIcon,
-  RefreshIcon,
-  ShieldIcon,
-  SourcesIcon,
 } from "../components/ui/Icons";
 
 export default function AssistantPage() {
@@ -103,11 +97,17 @@ export default function AssistantPage() {
   const getSourceModelTag = (source) => {
     switch (source) {
       case "qwen_primary":
-        return { label: "Synthesized via Qwen3-14B", variant: "qwen_primary" };
+        return { label: "Synthesized via Mistral", variant: "qwen_primary" };
       case "openrouter_secondary":
-        return { label: "Synthesized via OpenRouter", variant: "openrouter_secondary" };
+        return {
+          label: "Synthesized via OpenRouter",
+          variant: "openrouter_secondary",
+        };
       case "structured_fallback":
-        return { label: "Deterministic Structured Fallback", variant: "structured_fallback" };
+        return {
+          label: "Deterministic Structured Fallback",
+          variant: "structured_fallback",
+        };
       case "no_match":
         return { label: "No Matching Evidence Found", variant: "default" };
       default:
@@ -116,63 +116,58 @@ export default function AssistantPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1E8C7] dark:bg-[#161912] text-[#242918] dark:text-[#F1E8C7] flex flex-col font-sans transition-colors duration-200">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-5 flex flex-col">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 pb-4 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-          <div>
-            <div className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] tracking-wider">
-              Analytical Intelligence / RAG Query Workbench
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#191F0E] dark:text-[#F1E8C7] mt-1">
-              Intelligence Research Assistant
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-3xl space-y-2">
+            <h1 className="font-serif text-xl font-light leading-tight tracking-tight text-ink sm:text-2xl">
+              Intelligence research assistant
             </h1>
-            <p className="text-xs sm:text-sm text-[#555C3E] dark:text-[#CBD1B4] mt-1">
-              Grounded, verifiable query engine interrogating the ingested military event index. All responses strictly cite member events.
+            <p className="text-sm leading-relaxed text-muted">
+              Grounded, verifiable query engine interrogating the ingested
+              military event index. Every response cites member events.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button variant="outline" size="sm" onClick={handleNewSession}>
-              <span>Start New Inquiry</span>
+              <span>Start new inquiry</span>
             </Button>
           </div>
         </div>
 
-        {/* Workbench Card */}
-        <div className="flex-1 bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md shadow-sm flex flex-col justify-between overflow-hidden min-h-[520px]">
-          {/* Messages Trail */}
-          <div className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-6">
+        <div className="panel flex min-h-[440px] flex-1 flex-col overflow-hidden">
+          <div className="flex-1 space-y-4 overflow-y-auto p-3.5 sm:p-4">
             {messages.length === 0 ? (
-              <div className="py-8 max-w-xl mx-auto space-y-5 text-center">
-                <div className="w-10 h-10 mx-auto rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#F1E8C7] dark:bg-[#161912] flex items-center justify-center text-[#6A734D] dark:text-[#9CA764]">
+              <div className="mx-auto max-w-xl space-y-4 py-6 text-center">
+                <div className="mx-auto flex h-8 w-8 items-center justify-center rounded bg-accent-soft text-accent">
                   <AssistantIcon size={20} />
                 </div>
-                <div className="space-y-1">
-                  <h3 className="font-serif font-medium text-base text-[#191F0E] dark:text-[#F1E8C7]">
-                    Analyst Inquiry Workspace
-                  </h3>
-                  <p className="text-xs text-[#555C3E] dark:text-[#CBD1B4] leading-relaxed">
-                    Submit analytical questions regarding events, armed forces, weapons systems, or geopolitical tensions.
+                <div className="space-y-1.5">
+                  <h2 className="font-serif text-sm font-medium tracking-tight text-ink">
+                    Analyst inquiry workspace
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted">
+                    Submit analytical questions about events, armed forces,
+                    weapons systems, or geopolitical tensions.
                   </p>
                 </div>
 
-                {/* Pre-configured sample inquiries */}
-                <div className="space-y-2 text-left pt-2">
-                  <span className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block text-center">
-                    Suggested Analyst Queries
+                <div className="space-y-2.5 pt-2 text-left">
+                  <span className="block text-center text-xs font-medium text-ink-soft">
+                    Suggested analyst queries
                   </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {sampleQueries.map((q, idx) => (
                       <button
                         key={idx}
                         type="button"
                         onClick={() => handleSendMessage(q)}
-                        className="text-left p-3 rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#FCF9EF] dark:bg-[#161912] hover:bg-[#F4EED9] dark:hover:bg-[#252B1F] text-xs text-[#242918] dark:text-[#F1E8C7] transition-colors leading-relaxed"
+                        className="rounded border border-line bg-subtle p-3 text-left text-xs leading-relaxed text-ink-soft transition-colors hover:border-accent hover:bg-accent-tint hover:text-ink"
                       >
-                        "{q}"
+                        “{q}”
                       </button>
                     ))}
                   </div>
@@ -181,57 +176,61 @@ export default function AssistantPage() {
             ) : (
               messages.map((msg, idx) => {
                 const isUser = msg.role === "user";
-                const modelMeta = !isUser ? getSourceModelTag(msg.answer_source) : null;
+                const modelMeta = !isUser
+                  ? getSourceModelTag(msg.answer_source)
+                  : null;
 
                 return (
                   <div
                     key={idx}
-                    className={`space-y-1.5 ${isUser ? "pl-8 sm:pl-16" : "pr-4 sm:pr-12"}`}
+                    className={`space-y-1.5 ${
+                      isUser ? "pl-6 sm:pl-16" : "pr-2 sm:pr-12"
+                    }`}
                   >
-                    <div className="flex items-center space-x-2 text-[11px] font-mono text-[#6A734D] dark:text-[#B5BC94]">
-                      <span className="uppercase font-semibold text-[#191F0E] dark:text-[#F1E8C7]">
-                        {isUser ? "Analyst Query" : "Intelligence Synthesis"}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-medium text-ink-soft">
+                        {isUser ? "Analyst query" : "Intelligence synthesis"}
                       </span>
                       {!isUser && modelMeta && (
-                        <>
-                          <span>·</span>
-                          <Badge variant={modelMeta.variant}>
-                            {modelMeta.label}
-                          </Badge>
-                        </>
+                        <Badge variant={modelMeta.variant}>
+                          {modelMeta.label}
+                        </Badge>
                       )}
                     </div>
 
                     <div
-                      className={`p-4 rounded-md text-xs sm:text-sm leading-relaxed ${
+                      className={`rounded p-4 text-sm leading-relaxed ${
                         isUser
-                          ? "bg-[#F1E8C7] dark:bg-[#252B1F] border border-[#DDD2A8] dark:border-[#343B2A] text-[#191F0E] dark:text-[#F1E8C7] font-medium"
-                          : "bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] text-[#191F0E] dark:text-[#F1E8C7] space-y-3 font-serif"
+                          ? "border border-accent bg-accent-soft font-medium text-ink"
+                          : "space-y-3 border border-line bg-subtle font-serif text-ink"
                       }`}
                     >
                       <p className="whitespace-pre-wrap">{msg.text}</p>
 
-                      {/* Evidence Citations Footnote */}
-                      {!isUser && msg.citations && msg.citations.length > 0 && (
-                        <div className="pt-3 border-t border-[#DDD2A8] dark:border-[#343B2A] font-sans space-y-2">
-                          <span className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block">
-                            Evidence Attribution & Citations:
-                          </span>
-                          <div className="flex flex-wrap gap-2">
-                            {msg.citations.map((citeId) => (
-                              <button
-                                key={citeId}
-                                type="button"
-                                onClick={() => navigate(`/events/${citeId}`)}
-                                className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#FAF6E9] dark:bg-[#1F241A] hover:bg-[#F4EED9] dark:hover:bg-[#252B1F] text-[11px] font-mono text-[#4F6830] dark:text-[#9CA764] transition-colors"
-                              >
-                                <span>Report #{citeId.slice(-6)}</span>
-                                <ChevronRightIcon size={11} />
-                              </button>
-                            ))}
+                      {!isUser &&
+                        msg.citations &&
+                        msg.citations.length > 0 && (
+                          <div className="space-y-2 border-t border-line pt-3 font-sans">
+                            <span className="block text-xs font-medium text-muted">
+                              Evidence attribution and citations
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              {msg.citations.map((citeId) => (
+                                <button
+                                  key={citeId}
+                                  type="button"
+                                  onClick={() =>
+                                    navigate(`/events/${citeId}`)
+                                  }
+                                  className="inline-flex min-h-8 items-center gap-1 whitespace-nowrap rounded border border-line bg-surface px-2.5 py-1 text-xs font-medium text-accent-strong transition-colors hover:border-accent hover:bg-accent-tint"
+                                >
+                                  <span>Report #{citeId.slice(-6)}</span>
+                                  <ChevronRightIcon size={12} />
+                                </button>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   </div>
                 );
@@ -240,26 +239,26 @@ export default function AssistantPage() {
 
             {sending && (
               <div className="space-y-1.5 pr-8">
-                <span className="text-[11px] font-mono text-[#6A734D] dark:text-[#B5BC94] uppercase">
-                  Processing Query
+                <span className="text-xs font-medium text-muted">
+                  Processing query
                 </span>
-                <div className="p-4 rounded-md bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] text-xs text-[#555C3E] dark:text-[#CBD1B4] animate-pulse space-y-1">
-                  <p>Interrogating ChromaDB semantic vector index & synthesizing collective event evidence...</p>
+                <div className="animate-pulse space-y-1 rounded border border-line bg-subtle p-3 text-sm text-muted">
+                  <p>
+                    Interrogating ChromaDB semantic vector index &
+                    synthesizing collective event evidence…
+                  </p>
                 </div>
               </div>
             )}
 
             {error && (
-              <div className="p-3 bg-[#FBEAE8] dark:bg-[#2A1E1E] border border-[#E8B4B4] dark:border-[#522525] rounded text-xs text-[#8C3A3A] dark:text-[#E07A7A]">
-                {error}
-              </div>
+              <div className="notice-danger p-3 text-sm">{error}</div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Input Footer */}
-          <div className="p-4 border-t border-[#DDD2A8] dark:border-[#343B2A] bg-[#FAF6E9] dark:bg-[#1F241A]">
+          <div className="border-t border-line bg-surface p-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -269,11 +268,12 @@ export default function AssistantPage() {
             >
               <input
                 type="text"
-                placeholder="Ask about monitored military events, participating entities, weapons, or theatres..."
+                aria-label="Ask about monitored military events"
+                placeholder="Ask about military events, entities, weapons, or theatres..."
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 disabled={sending}
-                className="flex-1 bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md px-3.5 py-2 text-xs sm:text-sm text-[#191F0E] dark:text-[#F1E8C7] placeholder-[#8C887B] focus:border-[#9CA764] focus:outline-none transition-colors disabled:opacity-50"
+                className="field-input flex-1 disabled:opacity-50"
               />
               <Button
                 type="submit"
@@ -282,7 +282,7 @@ export default function AssistantPage() {
                 disabled={sending || !inputMessage.trim()}
               >
                 <span>Query</span>
-                <ArrowRightIcon size={13} />
+                <ArrowRightIcon size={14} />
               </Button>
             </form>
           </div>

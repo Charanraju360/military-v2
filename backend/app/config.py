@@ -38,6 +38,8 @@ class Settings:
     hybrid_time_weight: float
     hybrid_metadata_weight: float
     hybrid_match_threshold: float
+    embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_device: str = "auto"
     source_request_timeout_seconds: int = 15
 
 
@@ -47,11 +49,12 @@ def get_settings() -> Settings:
     return Settings(
         mongodb_uri=os.getenv("MONGODB_URI"),
         chromadb_path=os.getenv("CHROMADB_PATH", "./chroma_data"),
-        qwen_api_key=os.getenv("QWEN_API_KEY") or os.getenv("OMNIROUTE_API_KEY"),
-        qwen_base_url=os.getenv("QWEN_BASE_URL") or os.getenv("OMNIROUTE_BASE_URL"),
-        qwen_model=os.getenv("QWEN_MODEL", "qwen3:14b"),
+        qwen_api_key=os.getenv("MISTRAL_API_KEY") or os.getenv("QWEN_API_KEY") or os.getenv("OMNIROUTE_API_KEY"),
+        qwen_base_url=os.getenv("MISTRAL_BASE_URL") or os.getenv("QWEN_BASE_URL") or os.getenv("OMNIROUTE_BASE_URL"),
+        qwen_model=os.getenv("MISTRAL_MODEL") or os.getenv("QWEN_MODEL") or "mistral:latest",
         qwen_timeout_seconds=int(
-            os.getenv("QWEN_TIMEOUT_SECONDS")
+            os.getenv("MISTRAL_TIMEOUT_SECONDS")
+            or os.getenv("QWEN_TIMEOUT_SECONDS")
             or os.getenv("OMNIROUTE_TIMEOUT_SECONDS")
             or "30"
         ),
@@ -65,6 +68,10 @@ def get_settings() -> Settings:
         hybrid_time_weight=float(os.getenv("HYBRID_TIME_WEIGHT", "0.10")),
         hybrid_metadata_weight=float(os.getenv("HYBRID_METADATA_WEIGHT", "0.05")),
         hybrid_match_threshold=float(os.getenv("HYBRID_MATCH_THRESHOLD", "0.62")),
+        embedding_model_name=os.getenv(
+            "EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2"
+        ),
+        embedding_device=os.getenv("EMBEDDING_DEVICE", "auto"),
         source_request_timeout_seconds=int(os.getenv("SOURCE_REQUEST_TIMEOUT_SECONDS", "15")),
     )
 

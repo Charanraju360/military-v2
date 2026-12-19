@@ -1,13 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { apiClient } from "../api/client";
 import Navbar, { navigate } from "../components/Navbar";
-import Badge from "../components/ui/Badge";
-import Button from "../components/ui/Button";
-import Card from "../components/ui/Card";
 import {
-  ChevronRightIcon,
   EntitiesIcon,
-  FilterIcon,
   SearchIcon,
 } from "../components/ui/Icons";
 
@@ -55,7 +50,9 @@ export default function EntitiesPage() {
     });
   });
 
-  let entitiesList = Array.from(entityMap.values()).sort((a, b) => b.count - a.count);
+  let entitiesList = Array.from(entityMap.values()).sort(
+    (a, b) => b.count - a.count
+  );
 
   if (selectedType) {
     entitiesList = entitiesList.filter((e) => e.type === selectedType);
@@ -63,47 +60,50 @@ export default function EntitiesPage() {
 
   if (searchFilter.trim()) {
     const q = searchFilter.toLowerCase();
-    entitiesList = entitiesList.filter((e) => e.text.toLowerCase().includes(q));
+    entitiesList = entitiesList.filter((e) =>
+      e.text.toLowerCase().includes(q)
+    );
   }
 
   const types = ["ORG", "LOC", "PERSON", "MISC"];
 
   return (
-    <div className="min-h-screen bg-[#F1E8C7] dark:bg-[#161912] text-[#242918] dark:text-[#F1E8C7] flex flex-col font-sans transition-colors duration-200">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 pb-4 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-          <div>
-            <div className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] tracking-wider">
-              Entity Intelligence / Knowledge Extraction
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#191F0E] dark:text-[#F1E8C7] mt-1">
-              Extracted Entities & Actor Directory
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 border-b border-line pb-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl space-y-2">
+            <h1 className="font-serif text-xl font-light leading-tight tracking-tight text-ink sm:text-2xl">
+              Extracted entities and actor directory
             </h1>
-            <p className="text-xs sm:text-sm text-[#555C3E] dark:text-[#CBD1B4] mt-1">
-              Named defense entities, military organizations, operational theatres, and key figures extracted via spaCy/GLiNER NER.
+            <p className="text-sm leading-relaxed text-muted">
+              Named defense entities, military organizations, operational
+              theatres, and key figures extracted through NER during ingestion
+              and clustering.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 text-xs font-mono text-[#6A734D] dark:text-[#B5BC94]">
+          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded bg-subtle px-3 py-1.5 text-xs font-medium tabular-nums text-ink-soft lg:self-auto">
+            <EntitiesIcon size={14} className="text-accent" />
             <span>{entitiesList.length} entities tracked</span>
           </div>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center space-x-2">
-            <span className="text-xs font-mono uppercase text-[#6A734D] dark:text-[#B5BC94]">Classification:</span>
-            <div className="flex flex-wrap gap-1">
+        <section className="panel flex flex-col gap-4 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span className="text-xs font-medium text-ink-soft">
+              Entity type
+            </span>
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={() => setSelectedType("")}
-                className={`px-2.5 py-1 text-xs rounded border transition-colors ${
+                aria-pressed={selectedType === ""}
+                className={`min-h-8 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
                   selectedType === ""
-                    ? "bg-[#9CA764] text-[#191F0E] font-semibold border-[#8B9654]"
-                    : "bg-[#FCF9EF] dark:bg-[#161912] text-[#555C3E] dark:text-[#CBD1B4] border-[#DDD2A8] dark:border-[#343B2A] hover:bg-[#F4EED9] dark:hover:bg-[#252B1F]"
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-line bg-surface text-ink-soft hover:border-accent hover:bg-subtle"
                 }`}
               >
                 All
@@ -113,10 +113,11 @@ export default function EntitiesPage() {
                   key={t}
                   type="button"
                   onClick={() => setSelectedType(t)}
-                  className={`px-2.5 py-1 text-xs rounded border transition-colors ${
+                  aria-pressed={selectedType === t}
+                  className={`min-h-8 rounded border px-3 py-1.5 text-xs font-medium transition-colors ${
                     selectedType === t
-                      ? "bg-[#9CA764] text-[#191F0E] font-semibold border-[#8B9654]"
-                      : "bg-[#FCF9EF] dark:bg-[#161912] text-[#555C3E] dark:text-[#CBD1B4] border-[#DDD2A8] dark:border-[#343B2A] hover:bg-[#F4EED9] dark:hover:bg-[#252B1F]"
+                      ? "border-accent bg-accent text-on-accent"
+                      : "border-line bg-surface text-ink-soft hover:border-accent hover:bg-subtle"
                   }`}
                 >
                   {t}
@@ -125,76 +126,86 @@ export default function EntitiesPage() {
             </div>
           </div>
 
-          <div className="w-full sm:w-64">
+          <div className="relative w-full lg:w-72">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+              <SearchIcon size={15} />
+            </span>
             <input
-              type="text"
+              type="search"
+              aria-label="Search entity name"
               placeholder="Search entity name..."
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              className="w-full bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md px-3 py-1.5 text-xs text-[#191F0E] dark:text-[#F1E8C7] placeholder-[#8C887B] focus:border-[#9CA764] focus:outline-none"
+              className="field-input pl-9"
             />
           </div>
-        </div>
+        </section>
 
-        {/* Entities Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
-                key={i}
-                className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-5 h-28 animate-pulse space-y-2"
-              >
-                <div className="h-4 bg-[#F1E8C7] dark:bg-[#252B1F] rounded w-1/3"></div>
-                <div className="h-6 bg-[#F1E8C7] dark:bg-[#252B1F] rounded w-3/4"></div>
+              <div key={i} className="panel h-32 animate-pulse space-y-2 p-4">
+                <div className="h-4 w-1/3 rounded bg-subtle" />
+                <div className="h-6 w-3/4 rounded bg-subtle" />
               </div>
             ))}
           </div>
         ) : entitiesList.length === 0 ? (
-          <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-10 text-center text-[#6A734D] dark:text-[#CBD1B4] space-y-2">
-            <h3 className="font-serif font-medium text-base text-[#191F0E] dark:text-[#F1E8C7]">
+          <div className="panel space-y-2 p-6 text-center">
+            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded bg-accent-soft text-accent">
+              <EntitiesIcon size={20} />
+            </div>
+            <h3 className="font-serif text-sm font-medium tracking-tight text-ink">
               No extracted entities found
             </h3>
-            <p className="text-xs">
-              Entities are automatically extracted during the pipeline ingestion and NER clustering phases.
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
+              Entities are extracted automatically during pipeline ingestion and
+              NER clustering phases.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {entitiesList.map((ent, idx) => (
-              <div
+              <article
                 key={idx}
-                className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] hover:border-[#9CA764] dark:hover:border-[#9CA764] rounded-md p-4 shadow-sm transition-colors space-y-2.5"
+                className="panel flex flex-col gap-3 p-3.5 transition-colors hover:border-accent"
               >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-mono uppercase px-1.5 py-0.5 rounded bg-[#F1E8C7] dark:bg-[#252B1F] border border-[#DDD2A8] dark:border-[#343B2A] text-[#555C3E] dark:text-[#CBD1B4]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded border border-accent bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-strong">
                     {ent.type}
                   </span>
-                  <span className="font-mono text-[#6A734D] dark:text-[#B5BC94]">
-                    {ent.count} mention(s) across {ent.events.length} event(s)
+                  <span className="text-xs tabular-nums text-muted">
+                    {ent.count} {ent.count === 1 ? "mention" : "mentions"}{" "}
+                    across {ent.events.length}{" "}
+                    {ent.events.length === 1 ? "event" : "events"}
                   </span>
                 </div>
 
-                <h3 className="text-sm font-semibold text-[#191F0E] dark:text-[#F1E8C7] truncate">
+                <h3 className="truncate text-sm font-medium text-ink">
                   {ent.text}
                 </h3>
 
-                <div className="pt-2 border-t border-[#DDD2A8] dark:border-[#343B2A] space-y-1">
-                  <span className="text-[10px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block">
-                    Associated Events:
+                <div className="space-y-1.5 border-t border-line pt-3">
+                  <span className="block text-xs font-medium text-muted">
+                    Associated events
                   </span>
                   <div className="space-y-1">
                     {ent.events.slice(0, 2).map((ev) => (
-                      <div
+                      <button
                         key={ev.id}
+                        type="button"
                         onClick={() => navigate(`/events/${ev.id}`)}
-                        className="text-xs text-[#4F6830] dark:text-[#9CA764] hover:underline cursor-pointer truncate"
+                        className="block w-full truncate rounded px-1 py-0.5 text-left text-xs font-medium text-accent-strong transition-colors hover:bg-subtle hover:text-accent"
                       >
-                        • #{ev.id.slice(-6)}: {ev.summary ? ev.summary.slice(0, 50) + "..." : "Event"}
-                      </div>
+                        #{ev.id.slice(-6)}:{" "}
+                        {ev.summary
+                          ? ev.summary.slice(0, 50) + "…"
+                          : "Event"}
+                      </button>
                     ))}
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}

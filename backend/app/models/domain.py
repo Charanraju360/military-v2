@@ -146,6 +146,29 @@ class Event(CollectionModel):
                 coerced.append({"claim_id": f"claim:{i}", "text": item, "aspect": "statement", "value": item})
         return coerced
 
+    @field_validator("uncertainty_statements", "locations", mode="before")
+    @classmethod
+    def _coerce_str_list(cls, value: Any) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        result: list[str] = []
+        for item in value:
+            if isinstance(item, str):
+                if item.strip():
+                    result.append(item.strip())
+            elif isinstance(item, dict):
+                text = (
+                    item.get("statement")
+                    or item.get("uncertainty_statement")
+                    or item.get("text")
+                    or item.get("name")
+                    or item.get("location")
+                )
+                result.append(str(text).strip() if text else str(item))
+            elif item is not None:
+                result.append(str(item))
+        return result
+
 
 class EventArticle(CollectionModel):
     """Schema for the `event_articles` collection."""

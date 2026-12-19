@@ -73,6 +73,7 @@ class ClusteringService:
         articles: list[Article],
         vectors_by_id: dict[str, list[float]],
         entities_by_article: dict[str, list[dict[str, Any]]],
+        candidate_neighbors: dict[str, list[str]] | None = None,
     ) -> tuple[list[list[str]], dict[str, Any]]:
         """Build event clusters from hybrid semantic/entity/time/location/metadata relatedness."""
 
@@ -98,22 +99,41 @@ class ClusteringService:
             if root_left != root_right:
                 parent[root_right] = root_left
 
-        for index, left_id in enumerate(article_ids):
-            for right_id in article_ids[index + 1 :]:
-                left = article_by_id[left_id]
-                right = article_by_id[right_id]
-                signals = self._hybrid_signals(
-                    left=left,
-                    right=right,
-                    left_vector=vectors_by_id[left_id],
-                    right_vector=vectors_by_id[right_id],
-                    left_entities=entities_by_article.get(left_id, []),
-                    right_entities=entities_by_article.get(right_id, []),
-                )
-                score = signals.weighted()
-                if score >= settings.hybrid_match_threshold:
-                    union(left_id, right_id)
-                    edges.append({"left": left_id, "right": right_id, "signals": signals.as_dict()})
+        seen_pairs: set[tuple[str, str]] = set()
+        if candidate_neighbors is not None:
+            article_id_set = set(article_ids)
+            pair_iter = (
+                (left_id, right_id)
+                for left_id in article_ids
+                for right_id in candidate_neighbors.get(left_id, [])
+                if right_id != left_id and right_id in article_id_set
+            )
+        else:
+            pair_iter = (
+                (left_id, right_id)
+                for index, left_id in enumerate(article_ids)
+                for right_id in article_ids[index + 1 :]
+            )
+
+        for left_id, right_id in pair_iter:
+            pair_key = (left_id, right_id) if left_id < right_id else (right_id, left_id)
+            if pair_key in seen_pairs:
+                continue
+            seen_pairs.add(pair_key)
+            left = article_by_id[left_id]
+            right = article_by_id[right_id]
+            signals = self._hybrid_signals(
+                left=left,
+                right=right,
+                left_vector=vectors_by_id[left_id],
+                right_vector=vectors_by_id[right_id],
+                left_entities=entities_by_article.get(left_id, []),
+                right_entities=entities_by_article.get(right_id, []),
+            )
+            score = signals.weighted()
+            if score >= settings.hybrid_match_threshold:
+                union(left_id, right_id)
+                edges.append({"left": left_id, "right": right_id, "signals": signals.as_dict()})
 
         grouped: dict[str, list[str]] = {}
         for article_id in article_ids:
@@ -173,10 +193,29 @@ class ClusteringService:
                     {"text": entity.text, "type": entity.type, "mention_count": entity.mention_count}
                 )
 
+            candidate_neighbors: dict[str, list[str]] | None = None
+            if len(valid_ids) > 30:
+                candidate_neighbors = {}
+                top_k = min(20, len(valid_ids))
+                for aid in valid_ids:
+                    vec = vectors_by_id.get(aid)
+                    if not vec:
+                        continue
+                    try:
+                        q_res = await self._chroma_repository.query(
+                            "article_embeddings", query_embedding=vec, limit=top_k
+                        )
+                        neighbor_ids = [str(nid) for nid in (q_res.get("ids") or [[]])[0]]
+                        candidate_neighbors[aid] = neighbor_ids
+                    except Exception:
+                        candidate_neighbors = None
+                        break
+
             clusters, cluster_metadata = self.cluster_articles(
                 articles=valid_articles,
                 vectors_by_id=vectors_by_id,
                 entities_by_article=entities_by_article,
+                candidate_neighbors=candidate_neighbors,
             )
 
             for cluster_ids in clusters:

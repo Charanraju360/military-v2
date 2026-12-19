@@ -137,6 +137,35 @@ class TestClusteringService(unittest.TestCase):
         # Check EventArticle link creation
         self.assertEqual(self.mock_event_article_repo.create.call_count, 3)
 
+    def test_clustering_with_candidate_neighbors(self) -> None:
+        """Verify candidate_neighbors restricts pairwise scoring while preserving clusters."""
+        now = datetime.now(UTC)
+        articles = [
+            Article(id="art1", source_id="src1", url="http://ex.com/1", url_hash="h1", title="A1", published_at=now, category_hint="ATTACK"),
+            Article(id="art2", source_id="src1", url="http://ex.com/2", url_hash="h2", title="A2", published_at=now, category_hint="ATTACK"),
+            Article(id="art3", source_id="src1", url="http://ex.com/3", url_hash="h3", title="A3", published_at=now, category_hint="DRILL"),
+        ]
+        vectors_by_id = {
+            "art1": [1.0, 0.0] + [0.0] * 382,
+            "art2": [0.99, 0.1] + [0.0] * 382,
+            "art3": [0.0, 1.0] + [0.0] * 382,
+        }
+        entities_by_article = {
+            "art1": [{"text": "NATO", "type": "ORG"}],
+            "art2": [{"text": "NATO", "type": "ORG"}],
+            "art3": [{"text": "Pacific", "type": "LOCATION"}],
+        }
+        clusters, _ = self.service.cluster_articles(
+            articles=articles,
+            vectors_by_id=vectors_by_id,
+            entities_by_article=entities_by_article,
+            candidate_neighbors={"art1": ["art2"], "art2": ["art1"], "art3": []},
+        )
+        cluster_sets = [set(c) for c in clusters]
+        self.assertEqual(len(cluster_sets), 2)
+        self.assertIn({"art1", "art2"}, cluster_sets)
+        self.assertIn({"art3"}, cluster_sets)
+
 
 if __name__ == "__main__":
     unittest.main()

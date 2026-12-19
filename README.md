@@ -3,7 +3,7 @@
 > **Status: Specification complete, implementation not started.** No authentication anywhere — fully public dashboard, manually-triggered pipeline.
 
 ## Description
-Wipes its own database on trigger, ingests military-related news only, clusters articles into events with hybrid semantic/entity/time/location/metadata signals, generates one structured collective event summary (Qwen3-14B primary, OpenRouter secondary, structured local fallback), and serves everything through a public dashboard and an event-centric RAG assistant. Every pipeline phase reports its own JSON status.
+Wipes its own database on trigger, ingests military-related news only, clusters articles into events with hybrid semantic/entity/time/location/metadata signals, generates one structured collective event summary (Mistral via Ollama primary, OpenRouter secondary, structured local fallback), and serves everything through a public dashboard and an event-centric RAG assistant. Every pipeline phase reports its own JSON status.
 
 Full background: [`docs/01-project-proposal.md`](docs/01-project-proposal.md).
 
@@ -11,7 +11,7 @@ Full background: [`docs/01-project-proposal.md`](docs/01-project-proposal.md).
 - **No login / no roles** — single public dashboard, anyone can trigger the pipeline or clean the DB.
 - **MongoDB Atlas (cloud)** — connected via a `MONGODB_URI` connection string, not a local database.
 - **Hybrid event clustering** — semantic embeddings plus entities, time, location, and metadata.
-- **Qwen-first summarization** — Qwen3-14B primary, OpenRouter secondary, structured local fallback when LLMs fail.
+- **Mistral-first summarization** — Mistral (Ollama) primary, OpenRouter secondary, structured local fallback when LLMs fail.
 - **Military-only content** — a topic filter (keyword pre-check + the configured LLM path for ambiguous cases) rejects anything not related to attacks, geopolitics, peace deals, agreements, or drills.
 - **Manual pipeline control only** — no scheduler; "Run Pipeline" always wipes the DB first, then runs fresh; a separate "Clean DB" button wipes without running.
 - **Latency-first** — batched NER/embedding calls, short LLM timeouts with instant fallback, indexed vector search only.
@@ -39,7 +39,7 @@ Full detail: [`docs/03-functional-requirements.md`](docs/03-functional-requireme
 | Vector store | ChromaDB |
 | Clustering | Hybrid semantic/entity/time/location/metadata clustering |
 | NER | spaCy / GLiNER (batched) |
-| Summarization/RAG | Qwen3-14B → OpenRouter → structured local fallback |
+| Summarization/RAG | Mistral (Ollama) → OpenRouter → structured local fallback |
 | Auth | None |
 
 ## Planned Architecture Overview
@@ -49,7 +49,7 @@ flowchart TD
     FE --> API[FastAPI Backend]
     API --> ATLAS[(MongoDB Atlas)]
     API --> VEC[(ChromaDB)]
-    API --> QWEN[Qwen3-14B tunnel]
+    API --> MISTRAL[Mistral Ollama tunnel]
     API --> OR[OpenRouter]
     FE -->|Run Pipeline / Clean DB| API
 ```
@@ -69,17 +69,17 @@ osint-eip/
 - Python 3.11+, Node.js 18+
 - A MongoDB Atlas cluster + connection string
 - ChromaDB (local/embedded mode)
-- A Qwen3-14B tunnel endpoint and credential, when the LLM phase is reached
+- A Mistral (Ollama) tunnel endpoint and credential, when the LLM phase is reached
 - An OpenRouter API key, when secondary LLM fallback is enabled
 
 ## Configuration (Planned Environment Variables)
 ```env
 MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/osint_eip
 CHROMADB_PATH=./chroma_data
-QWEN_BASE_URL=https://your-qwen-tunnel.example/v1
-QWEN_API_KEY=your_key_here
-QWEN_MODEL=qwen3-14b
-QWEN_TIMEOUT_SECONDS=7
+MISTRAL_BASE_URL=https://your-mistral-tunnel.example/v1
+MISTRAL_API_KEY=ollama
+MISTRAL_MODEL=mistral:latest
+MISTRAL_TIMEOUT_SECONDS=7
 OPENROUTER_API_KEY=your_key_here
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_MODEL=your_secondary_model
@@ -111,8 +111,8 @@ MongoDB Atlas collections: `sources` (persists across wipes), `articles`, `entit
 
 ## Troubleshooting (Planned)
 - **Pipeline stuck "running"**: check `pipeline_status.current_phase`; a hard crash should still release the lock — if not, this is a bug to fix per `docs/12-coding-standards.md` error-handling rules.
-- **Everything rejected as off-topic**: check the keyword allowlist in `topic_filter_service.py` and confirm Qwen/OpenRouter configuration is reachable for ambiguous-case classification.
-- **Summaries always use structured fallback**: check Qwen/OpenRouter endpoint, key, model, and timeout configuration.
+- **Everything rejected as off-topic**: check the keyword allowlist in `topic_filter_service.py` and confirm Mistral/OpenRouter configuration is reachable for ambiguous-case classification.
+- **Summaries always use structured fallback**: check Mistral/OpenRouter endpoint, key, model, and timeout configuration.
 
 ## Documentation
 Full package in [`docs/`](docs/), 13 documents (01–13). See also [`CLAUDE.md`](CLAUDE.md) for AI-agent build instructions.

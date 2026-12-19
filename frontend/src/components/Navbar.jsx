@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { apiClient } from "../api/client";
-import {
-  AssistantIcon,
-  EventsIcon,
-  MoonIcon,
-  OverviewIcon,
-  PipelineIcon,
-  SearchIcon,
-  SourcesIcon,
-  SunIcon,
-} from "./ui/Icons";
+import { MoonIcon, SearchIcon, SunIcon } from "./ui/Icons";
 
 export function navigate(path) {
   if (window.location.pathname + window.location.search === path) return;
@@ -54,11 +45,11 @@ export default function Navbar() {
   }, []);
 
   const navItems = [
-    { label: "Overview", path: "/", Icon: OverviewIcon, exact: true },
-    { label: "Events", path: "/events", Icon: EventsIcon },
-    { label: "Sources", path: "/sources", Icon: SourcesIcon },
-    { label: "Assistant", path: "/assistant", Icon: AssistantIcon },
-    { label: "Pipeline", path: "/pipeline", Icon: PipelineIcon },
+    { label: "Overview", path: "/", exact: true },
+    { label: "Events", path: "/events" },
+    { label: "Sources", path: "/sources" },
+    { label: "Assistant", path: "/assistant" },
+    { label: "Pipeline", path: "/pipeline" },
   ];
 
   const handleSearchSubmit = (e) => {
@@ -68,125 +59,132 @@ export default function Navbar() {
     }
   };
 
-  return (
-    <header className="bg-[#FAF6E9] dark:bg-[#1C2117] border-b border-[#DDD2A8] dark:border-[#343B2A] sticky top-0 z-40 text-[#242918] dark:text-[#F1E8C7]">
-      {/* Top Analyst Context Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-14 flex items-center justify-between gap-4">
-          {/* Logo & Platform Name */}
-          <div
-            className="flex items-center space-x-3 cursor-pointer select-none group"
-            onClick={() => navigate("/")}
-          >
-            <div className="flex flex-col">
-              <div className="flex items-center space-x-2">
-                <span className="font-semibold text-sm tracking-tight text-[#242918] dark:text-[#F1E8C7]">
-                  OSINT-EIP
-                </span>
-                <span className="text-[10px] uppercase font-mono font-medium tracking-wider px-1.5 py-0.2 rounded bg-[#9CA764]/20 dark:bg-[#9CA764]/25 text-[#333D1F] dark:text-[#E5EEBC] border border-[#9CA764]/40">
-                  MIL-INTEL
-                </span>
-              </div>
-              <span className="text-[11px] text-[#6B7354] dark:text-[#9A947A] hidden sm:inline leading-none mt-0.5">
-                Event Intelligence Platform
-              </span>
-            </div>
-          </div>
+  const isRunning = Boolean(pipelineState?.running);
+  const isActivePath = (item) =>
+    item.exact
+      ? currentPath === "/"
+      : currentPath === item.path || currentPath.startsWith(`${item.path}/`);
 
-          {/* Quick Search Bar */}
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas text-ink">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-14 items-center gap-4 py-2">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="flex shrink-0 items-baseline whitespace-nowrap rounded text-left"
+            aria-label="OSINT-EIP home"
+          >
+            <span className="font-serif text-lg font-normal leading-none tracking-tight text-ink">
+              OSINT-EIP
+            </span>
+          </button>
+
+          <nav
+            aria-label="Primary"
+            className="hidden h-10 items-stretch gap-3 lg:flex xl:gap-5"
+          >
+            {navItems.map((item) => {
+              const isActive = isActivePath(item);
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`inline-flex items-center whitespace-nowrap border-b-2 px-0.5 text-[0.8125rem] font-normal transition-colors ${
+                    isActive
+                      ? "border-accent text-ink"
+                      : "border-transparent text-muted hover:border-line-strong hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
           <form
             onSubmit={handleSearchSubmit}
-            className="flex-1 max-w-sm hidden md:block"
+            className="ml-auto hidden min-w-0 flex-1 md:block md:max-w-[200px] xl:max-w-xs"
+            role="search"
           >
-            <div className="relative flex items-center">
-              <span className="absolute left-2.5 text-[#6B7354] dark:text-[#857F65] pointer-events-none">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
                 <SearchIcon size={14} />
               </span>
               <input
-                type="text"
-                placeholder="Search events, entities, or locations..."
+                type="search"
+                aria-label="Search intelligence events"
+                placeholder="Search events..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#FCF9EF] dark:bg-[#191E15] border border-[#DDD2A8] dark:border-[#38412F] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#242918] dark:text-[#F1E8C7] placeholder-[#7F8863] dark:placeholder-[#7C765E] focus:border-[#9CA764] focus:outline-none transition-colors"
+                className="field-input min-h-8 rounded-full pl-9 text-[0.8125rem]"
               />
             </div>
           </form>
 
-          {/* Controls: Theme Toggle & Pipeline Indicator */}
-          <div className="flex items-center space-x-2.5">
-            {/* Dark / Light Mode Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex items-center space-x-1.5 px-2 py-1 rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#FAF6E9] dark:bg-[#1F241A] hover:bg-[#F2EAC8] dark:hover:bg-[#282F21] transition-colors text-xs text-[#474F33] dark:text-[#D8CFB0]"
-              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              aria-label="Toggle theme"
-            >
-              {isDark ? (
-                <>
-                  <SunIcon size={13} className="text-[#9CA764]" />
-                  <span className="hidden sm:inline font-mono text-[11px]">Light</span>
-                </>
-              ) : (
-                <>
-                  <MoonIcon size={13} className="text-[#6B7354]" />
-                  <span className="hidden sm:inline font-mono text-[11px]">Dark</span>
-                </>
-              )}
-            </button>
-
-            {/* Pipeline State Indicator */}
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0">
             <button
               type="button"
               onClick={() => navigate("/pipeline")}
-              className="flex items-center space-x-1.5 px-2.5 py-1 rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#FAF6E9] dark:bg-[#1F241A] hover:bg-[#F2EAC8] dark:hover:bg-[#282F21] transition-colors text-[11px] text-[#474F33] dark:text-[#D8CFB0]"
-              title="Pipeline Operational Status"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded px-1.5 py-1 text-xs text-muted transition-colors hover:text-ink sm:inline-flex"
+              title="Pipeline operational status"
             >
               <span
-                className={`w-2 h-2 rounded-full ${
-                  pipelineState?.running
-                    ? "bg-[#9CA764] animate-pulse"
-                    : "bg-[#7A8747]"
-                }`}
-              />
-              <span className="font-medium hidden sm:inline">
-                {pipelineState?.running
-                  ? `Pipeline: ${pipelineState.current_phase || "running"}`
-                  : "Pipeline: Ready"}
+                className={
+                  isRunning ? "text-warning-ink" : "text-accent-strong"
+                }
+              >
+                {isRunning
+                  ? pipelineState?.current_phase || "Ingesting"
+                  : "Ready"}
               </span>
-              <span className="sm:hidden font-medium">
-                {pipelineState?.running ? "Running" : "Ready"}
-              </span>
+              <span className="hidden xl:inline">Pipeline</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-transparent px-3 text-xs font-normal text-ink transition-colors hover:border-ink hover:bg-subtle"
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label="Toggle color theme"
+            >
+              {isDark ? (
+                <>
+                  <SunIcon size={13} className="text-warning" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
+              ) : (
+                <>
+                  <MoonIcon size={13} />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              )}
             </button>
           </div>
         </div>
 
-        {/* Primary Analytical Navigation Tabs */}
-        <nav className="flex items-center space-x-1 overflow-x-auto border-t border-[#DDD2A8] dark:border-[#343B2A] py-1 -mb-[1px]">
+        <nav
+          aria-label="Primary mobile"
+          className="flex items-center gap-4 overflow-x-auto border-t border-line lg:hidden"
+        >
           {navItems.map((item) => {
-            const isActive = item.exact
-              ? currentPath === "/"
-              : currentPath === item.path ||
-                (item.path !== "/" && currentPath.startsWith(item.path));
-
-            const { Icon } = item;
+            const isActive = isActivePath(item);
 
             return (
               <button
                 key={item.path}
                 type="button"
                 onClick={() => navigate(item.path)}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap ${
+                aria-current={isActive ? "page" : undefined}
+                className={`inline-flex min-h-8 items-center whitespace-nowrap border-b-2 px-0.5 text-[0.8125rem] font-normal transition-colors ${
                   isActive
-                    ? "bg-[#9CA764]/20 dark:bg-[#9CA764]/25 text-[#242918] dark:text-[#F1E8C7] font-semibold border-b-2 border-[#9CA764]"
-                    : "text-[#5C6448] dark:text-[#A39B7C] hover:text-[#242918] dark:hover:text-[#F1E8C7] hover:bg-[#9CA764]/10 dark:hover:bg-[#9CA764]/15"
+                    ? "border-accent text-ink"
+                    : "border-transparent text-muted hover:border-line-strong hover:text-ink"
                 }`}
               >
-                <Icon
-                  size={14}
-                  className={isActive ? "text-[#7A8747] dark:text-[#9CA764]" : "text-[#737C5A] dark:text-[#857F65]"}
-                />
-                <span>{item.label}</span>
+                {item.label}
               </button>
             );
           })}

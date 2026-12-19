@@ -1,78 +1,391 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Signal Desk (custom)
+ * paper: bright ice #F1F5FB · accent: ultramarine #0047FF · display: Geologica · body: Geologica
+ * nav: compact top bar with quiet underline tabs · signature: ruled intelligence ledger · states: loading, empty, error, full
+ * axes: light/grotesk/cool-chromatic · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: borrowed Haul's restraint, not its skin; Geologica light at a compact scale, hairline rules, pill controls and a single blue signal keep the desk simple and quick to scan. */
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-code);
 
-  /* Approved Matcha Cream System */
-  --color-matcha: #9CA764;
-  --color-matcha-hover: #8B9654;
-  --color-matcha-active: #7A8546;
-  --color-matcha-light: #EBF0D8;
-  --color-matcha-border: #8C9755;
-  --color-matcha-text: #191F0E;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--surface-subtle);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
 
-  /* Approved Milky Honey System */
-  --color-honey: #F1E8C7;
-  --color-honey-surface: #FAF6E9;
-  --color-honey-elevated: #FCF9EF;
-  --color-honey-subtle: #F4ECCF;
-  --color-honey-border: #DDD2A8;
-  --color-honey-border-strong: #CBBF91;
-  --color-honey-text: #242918;
-  --color-honey-muted: #6B7354;
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
 
-  /* Dark Olive-Charcoal Derivatives */
-  --color-dark-bg: #161912;
-  --color-dark-header: #1C2117;
-  --color-dark-surface: #1F241A;
-  --color-dark-elevated: #252B1F;
-  --color-dark-subtle: #262C20;
-  --color-dark-border: #343B2A;
-  --color-dark-border-strong: #454E38;
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-overlay: var(--overlay);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-success-ink: var(--success-ink);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-warning-ink: var(--warning-ink);
+
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-line: var(--sky-line);
+  --color-sky-ink: var(--sky-ink);
+
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-teal-line: var(--teal-line);
+  --color-teal-ink: var(--teal-ink);
+
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-line: var(--neutral-line);
+  --color-neutral-ink: var(--neutral-ink);
+
+  --shadow-card: var(--elevation-card);
+  --shadow-panel: var(--elevation-panel);
+  --shadow-modal: var(--elevation-modal);
 }
 
 :root {
-  font-family: var(--font-sans);
-  color: #242918;
-  background-color: #F1E8C7;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+  --canvas: #F1F5FB;
+  --surface: #FFFFFF;
+  --surface-subtle: #E9F0FA;
+  --surface-hover: #F6F9FE;
+  --line: #C6D3E6;
+  --line-strong: #9FB3CE;
+
+  --ink: #0A1830;
+  --ink-soft: #2C3E5C;
+  --muted: #566B89;
+
+  --accent: #0047FF;
+  --accent-strong: #0038CC;
+  --accent-soft: #D9E4FF;
+  --accent-tint: #EEF3FF;
+  --on-accent: #FFFFFF;
+  --focus: #FF5A1F;
+  --overlay: rgba(10, 24, 48, 0.45);
+
+  --danger: #DC2626;
+  --danger-soft: #FEE9E9;
+  --danger-line: #F9B4B4;
+  --danger-ink: #A11B1B;
+
+  --success: #16A34A;
+  --success-soft: #E2F8EA;
+  --success-line: #9BE3B6;
+  --success-ink: #166534;
+
+  --warning: #D97706;
+  --warning-soft: #FFF3D6;
+  --warning-line: #F8D48B;
+  --warning-ink: #92400E;
+
+  --sky: #0284C7;
+  --sky-soft: #E3F4FF;
+  --sky-line: #9BD8F7;
+  --sky-ink: #075985;
+
+  --teal: #0D9488;
+  --teal-soft: #E0FAF6;
+  --teal-line: #99E6DC;
+  --teal-ink: #115E59;
+
+  --neutral: oklch(56% 0.04 257);
+  --neutral-soft: #EEF2F8;
+  --neutral-line: #CDD7E6;
+  --neutral-ink: #334155;
+
+  --font-body: "Geologica", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Geologica", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --elevation-card: none;
+  --elevation-panel: none;
+  --elevation-modal: 0 24px 64px rgba(10, 24, 48, 0.28);
+
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+
+  --dark-canvas: #0B0E14;
+  --dark-surface: #141922;
+  --dark-surface-subtle: #1B212C;
+  --dark-surface-hover: #202733;
+  --dark-line: #2A3240;
+  --dark-line-strong: #3E4A5E;
+  --dark-ink: #F4F6FA;
+  --dark-ink-soft: #CCD4E0;
+  --dark-muted: #8E9BAF;
+  --dark-accent: #4D8DFF;
+  --dark-accent-strong: #7DACFF;
+  --dark-accent-soft: #1A2B52;
+  --dark-accent-tint: #131C2E;
+  --dark-on-accent: #061024;
+  --dark-focus: #FF9A5C;
+  --dark-overlay: rgba(2, 6, 12, 0.72);
+  --dark-danger: #F87171;
+  --dark-danger-soft: #331A1F;
+  --dark-danger-line: #6E3540;
+  --dark-danger-ink: #FFA5A5;
+  --dark-success: #4ADE80;
+  --dark-success-soft: #142B22;
+  --dark-success-line: #2C6247;
+  --dark-success-ink: #9AE6B4;
+  --dark-warning: #F6C453;
+  --dark-warning-soft: #2C2415;
+  --dark-warning-line: #675021;
+  --dark-warning-ink: #FAD58A;
+  --dark-sky: #4DB8F5;
+  --dark-sky-soft: #122838;
+  --dark-sky-line: #245A7C;
+  --dark-sky-ink: #A8DCFA;
+  --dark-teal: #3AD6C0;
+  --dark-teal-soft: #112B2B;
+  --dark-teal-line: #1F6360;
+  --dark-teal-ink: #99E9DF;
+  --dark-neutral: #94A3B8;
+  --dark-neutral-soft: #1D232E;
+  --dark-neutral-line: #343E4F;
+  --dark-neutral-ink: #C9D2DF;
+  --dark-elevation-card: none;
+  --dark-elevation-panel: none;
+  --dark-elevation-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
 
-body {
-  margin: 0;
-  background-color: #F1E8C7;
-  color: #242918;
-  min-height: 100vh;
+.dark {
+  color-scheme: dark;
+  --canvas: var(--dark-canvas);
+  --surface: var(--dark-surface);
+  --surface-subtle: var(--dark-surface-subtle);
+  --surface-hover: var(--dark-surface-hover);
+  --line: var(--dark-line);
+  --line-strong: var(--dark-line-strong);
+
+  --ink: var(--dark-ink);
+  --ink-soft: var(--dark-ink-soft);
+  --muted: var(--dark-muted);
+
+  --accent: var(--dark-accent);
+  --accent-strong: var(--dark-accent-strong);
+  --accent-soft: var(--dark-accent-soft);
+  --accent-tint: var(--dark-accent-tint);
+  --on-accent: var(--dark-on-accent);
+  --focus: var(--dark-focus);
+  --overlay: var(--dark-overlay);
+
+  --danger: var(--dark-danger);
+  --danger-soft: var(--dark-danger-soft);
+  --danger-line: var(--dark-danger-line);
+  --danger-ink: var(--dark-danger-ink);
+
+  --success: var(--dark-success);
+  --success-soft: var(--dark-success-soft);
+  --success-line: var(--dark-success-line);
+  --success-ink: var(--dark-success-ink);
+
+  --warning: var(--dark-warning);
+  --warning-soft: var(--dark-warning-soft);
+  --warning-line: var(--dark-warning-line);
+  --warning-ink: var(--dark-warning-ink);
+
+  --sky: var(--dark-sky);
+  --sky-soft: var(--dark-sky-soft);
+  --sky-line: var(--dark-sky-line);
+  --sky-ink: var(--dark-sky-ink);
+
+  --teal: var(--dark-teal);
+  --teal-soft: var(--dark-teal-soft);
+  --teal-line: var(--dark-teal-line);
+  --teal-ink: var(--dark-teal-ink);
+
+  --neutral: var(--dark-neutral);
+  --neutral-soft: var(--dark-neutral-soft);
+  --neutral-line: var(--dark-neutral-line);
+  --neutral-ink: var(--dark-neutral-ink);
+
+  --elevation-card: var(--dark-elevation-card);
+  --elevation-panel: var(--dark-elevation-panel);
+  --elevation-modal: var(--dark-elevation-modal);
 }
 
-/* Custom editorial scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #EFE6C4;
-}
-::-webkit-scrollbar-thumb {
-  background: #D6CA9E;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #B5A97D;
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 300;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 2px solid var(--canvas);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+  }
 }
 
-/* Subtle focus ring in Matcha Cream */
-*:focus-visible {
-  outline: 2px solid #9CA764;
-  outline-offset: 1px;
+@layer components {
+  .panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.25rem;
+    box-shadow: var(--elevation-card);
+  }
+
+  .panel-strong {
+    background-color: var(--surface);
+    border: none;
+    border-radius: 0.375rem;
+    box-shadow: var(--elevation-modal);
+  }
+
+  .field-label {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.75rem;
+    background-color: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.25rem;
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: border-color var(--dur-short) ease, box-shadow var(--dur-short) ease;
+  }
+
+  .field-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .field-input:hover {
+    border-color: var(--accent);
+  }
+
+  .data-id {
+    color: var(--muted);
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+  }
+
+  .notice-danger {
+    background-color: var(--danger-soft);
+    border: 1px solid var(--danger-line);
+    border-radius: 0.375rem;
+    color: var(--danger-ink);
+  }
+
+  .notice-warning {
+    background-color: var(--warning-soft);
+    border: 1px solid var(--warning-line);
+    border-radius: 0.375rem;
+    color: var(--warning-ink);
+  }
+
+  .notice-accent {
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 0.375rem;
+    color: var(--accent-strong);
+  }
 }
 
-/* Editorial line clamps */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -94,280 +407,13 @@ body {
   overflow: hidden;
 }
 
-/* -------------------------------------------------------------
-   LIGHT MODE: Matcha Cream (#9CA764) + Milky Honey (#F1E8C7)
-   ------------------------------------------------------------- */
-header {
-  background-color: #FAF6E9 !important;
-  border-color: #DDD2A8 !important;
-}
-
-.bg-\[\#F7F5F0\] {
-  background-color: #F1E8C7 !important;
-}
-
-.bg-\[\#FFFFFF\] {
-  background-color: #FAF6E9 !important;
-}
-
-.bg-\[\#FCFBF9\] {
-  background-color: #FCF9EF !important;
-}
-
-.bg-\[\#F9F7F2\] {
-  background-color: #F5ECCF !important;
-}
-
-.bg-\[\#F0EDE6\] {
-  background-color: #F4ECCF !important;
-}
-
-.bg-\[\#F2EFE8\] {
-  background-color: #EFE6C4 !important;
-}
-
-.bg-\[\#F5F2ED\] {
-  background-color: #EFE6C4 !important;
-}
-
-.bg-\[\#ECE7DF\] {
-  background-color: #E8DEB8 !important;
-}
-
-.bg-\[\#EFECE5\] {
-  background-color: #EBE2BD !important;
-}
-
-/* Matcha Cream Primary Button & Badges */
-.bg-\[\#C96A4A\] {
-  background-color: #9CA764 !important;
-  color: #191F0E !important;
-}
-
-.hover\:bg-\[\#B85C3E\]:hover {
-  background-color: #8B9654 !important;
-}
-
-.border-\[\#BA5F40\] {
-  border-color: #8C9755 !important;
-}
-
-/* Light Borders mapped to Milky Honey tonal border */
-.border-\[\#E6E2DA\],
-.border-\[\#DEDAD2\],
-.border-\[\#EBE7DF\],
-.border-\[\#F0EDE6\],
-.border-\[\#E8E4DC\],
-.border-\[\#D5CFC3\],
-.border-\[\#E2DDD3\],
-.border-\[\#DDD7CD\],
-.border-\[\#E0D9CD\],
-.border-\[\#F0ECE4\],
-.border-\[\#D8D2C6\] {
-  border-color: #DDD2A8 !important;
-}
-
-/* Text Colors mapped to Warm Olive-Charcoal typography */
-.text-\[\#25231F\] {
-  color: #242918 !important;
-}
-
-.text-\[\#302E2A\] {
-  color: #3D442C !important;
-}
-
-.text-\[\#47423B\] {
-  color: #474F33 !important;
-}
-
-.text-\[\#706D66\] {
-  color: #5C6448 !important;
-}
-
-.text-\[\#858078\] {
-  color: #737C5A !important;
-}
-
-.text-\[\#8F8A80\] {
-  color: #7F8863 !important;
-}
-
-.text-\[\#5C574F\] {
-  color: #4F5739 !important;
-}
-
-.text-\[\#C96A4A\] {
-  color: #7A8747 !important;
-}
-
-.hover\:text-\[\#B85C3E\]:hover {
-  color: #68753A !important;
-}
-
-.hover\:bg-\[\#F7F5F0\]:hover,
-.hover\:bg-\[\#F2EFE8\]:hover,
-.hover\:bg-\[\#FCFBF9\]:hover,
-.hover\:bg-\[\#F4F1EA\]:hover,
-.hover\:bg-\[\#ECE8DF\]:hover {
-  background-color: #F4ECCF !important;
-}
-
-.hover\:border-\[\#D0C9BC\]:hover {
-  border-color: #9CA764 !important;
-}
-
-input, select, textarea {
-  background-color: #FCF9EF !important;
-  color: #242918 !important;
-  border-color: #DDD2A8 !important;
-}
-
-input::placeholder, textarea::placeholder {
-  color: #7F8863 !important;
-}
-
-/* -------------------------------------------------------------
-   DARK MODE: Deep Warm Olive-Charcoal + Milky Honey Highlights
-   ------------------------------------------------------------- */
-.dark {
-  color-scheme: dark;
-}
-
-.dark body {
-  background-color: #161912 !important;
-  color: #F1E8C7 !important;
-}
-
-.dark header {
-  background-color: #1C2117 !important;
-  border-color: #343B2A !important;
-}
-
-.dark .bg-\[\#F7F5F0\] {
-  background-color: #161912 !important;
-}
-
-.dark .bg-\[\#FFFFFF\] {
-  background-color: #1F241A !important;
-}
-
-.dark .bg-\[\#FCFBF9\] {
-  background-color: #252B1F !important;
-}
-
-.dark .bg-\[\#F9F7F2\] {
-  background-color: #191E15 !important;
-}
-
-.dark .bg-\[\#F0EDE6\] {
-  background-color: #262C20 !important;
-}
-
-.dark .bg-\[\#F2EFE8\] {
-  background-color: #252B1F !important;
-}
-
-.dark .bg-\[\#F5F2ED\] {
-  background-color: #282F22 !important;
-}
-
-.dark .bg-\[\#ECE7DF\] {
-  background-color: #2C3324 !important;
-}
-
-.dark .bg-\[\#EFECE5\] {
-  background-color: #262C20 !important;
-}
-
-.dark .bg-\[\#C96A4A\] {
-  background-color: #9CA764 !important;
-  color: #12160A !important;
-}
-
-.dark .hover\:bg-\[\#B85C3E\]:hover {
-  background-color: #A8B372 !important;
-}
-
-.dark .border-\[\#E6E2DA\],
-.dark .border-\[\#DEDAD2\],
-.dark .border-\[\#EBE7DF\],
-.dark .border-\[\#F0EDE6\],
-.dark .border-\[\#E8E4DC\],
-.dark .border-\[\#D5CFC3\],
-.dark .border-\[\#E2DDD3\],
-.dark .border-\[\#DDD7CD\],
-.dark .border-\[\#E0D9CD\],
-.dark .border-\[\#F0ECE4\],
-.dark .border-\[\#D8D2C6\] {
-  border-color: #343B2A !important;
-}
-
-.dark .text-\[\#25231F\] {
-  color: #F1E8C7 !important;
-}
-
-.dark .text-\[\#302E2A\] {
-  color: #D8CFB0 !important;
-}
-
-.dark .text-\[\#47423B\] {
-  color: #C6BEA0 !important;
-}
-
-.dark .text-\[\#706D66\] {
-  color: #A39B7C !important;
-}
-
-.dark .text-\[\#858078\] {
-  color: #857F65 !important;
-}
-
-.dark .text-\[\#8F8A80\] {
-  color: #7C765E !important;
-}
-
-.dark .text-\[\#5C574F\] {
-  color: #B5AE95 !important;
-}
-
-.dark .text-\[\#C96A4A\] {
-  color: #9CA764 !important;
-}
-
-.dark .hover\:text-\[\#B85C3E\]:hover {
-  color: #B2BE7E !important;
-}
-
-.dark .hover\:bg-\[\#F7F5F0\]:hover,
-.dark .hover\:bg-\[\#F2EFE8\]:hover,
-.dark .hover\:bg-\[\#FCFBF9\]:hover,
-.dark .hover\:bg-\[\#F4F1EA\]:hover,
-.dark .hover\:bg-\[\#ECE8DF\]:hover {
-  background-color: #293121 !important;
-}
-
-.dark .hover\:border-\[\#D0C9BC\]:hover {
-  border-color: #4F5940 !important;
-}
-
-.dark input, .dark select, .dark textarea {
-  background-color: #191E15 !important;
-  color: #F1E8C7 !important;
-  border-color: #38412F !important;
-}
-
-.dark input::placeholder, .dark textarea::placeholder {
-  color: #7C765E !important;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #161912;
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: #2C3323;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #3F4932;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

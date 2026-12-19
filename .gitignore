@@ -38,3 +38,9 @@ scratch_*.py
 military_osint_documentation_pack.zip
 military_osint_documentation_pack/
 
+# Generated figures and scratch context files
+PROJECT_COMPLETE_CONTEXT.md
+figure_*.pdf
+figure_*.png
+figure_*.svg
+

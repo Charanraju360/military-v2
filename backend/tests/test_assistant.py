@@ -119,6 +119,68 @@ class TestAssistantService(unittest.TestCase):
         res_valid = self.client.post("/api/assistant/chat", json={"message": "Valid query"})
         self.assertEqual(res_valid.status_code, 200)
 
+    def test_latest_news_overview_routing_and_simple_fallback(self) -> None:
+        """Verify 'what is the latest news' routes to latest summarized events and formats a simple digest."""
+        session_id = "665f1a48ae1f6da2f918b3f0"
+        ev1_id = "665f1a48ae1f6da2f918b3f1"
+        ev2_id = "665f1a48ae1f6da2f918b3f2"
+        self.mock_session_repo.get.return_value = ChatSession(id=session_id)
+        self.mock_message_repo.list_for_session.return_value = []
+
+        ev1 = Event(
+            id=ev1_id,
+            summary="Executive Assessment: Navy vessels completed a joint drill in the Baltic Sea. Two ships participated.",
+            locations=["Baltic Sea"],
+            latest_article_at=datetime(2026, 12, 18, tzinfo=UTC),
+            status=EventStatus.SUMMARIZED,
+        )
+        ev2 = Event(
+            id=ev2_id,
+            summary="Defense ministers signed a new air-defense agreement in Brussels.",
+            locations=["Brussels"],
+            latest_article_at=datetime(2026, 12, 17, tzinfo=UTC),
+            status=EventStatus.SUMMARIZED,
+        )
+        self.mock_event_repo.list_filtered.return_value = [ev1, ev2]
+        self.mock_llm_client.generate_grounded_answer.return_value = (None, [], None)
+
+        res = asyncio.run(self.service.chat_message("what is the latest news", session_id=session_id))
+
+        self.mock_event_repo.list_filtered.assert_called_once_with(page=1, page_size=5)
+        self.mock_embedding_client.embed_batch.assert_not_called()
+        self.assertEqual(res["answer_source"], "structured_fallback")
+        self.assertEqual(res["citations"], [ev1_id, ev2_id])
+        self.assertIn("latest news updates in simple terms", res["answer"].lower())
+        self.assertIn("Baltic Sea", res["answer"])
+        self.assertIn("Brussels", res["answer"])
+
+    def test_citation_verification_and_chat_history_passed(self) -> None:
+        """Verify hallucinated citations are filtered and recent session history is passed to LLM."""
+        session_id = "665f1a48ae1f6da2f918b3f0"
+        valid_id = "665f1a48ae1f6da2f918b3f1"
+        self.mock_session_repo.get.return_value = ChatSession(id=session_id)
+        self.mock_message_repo.list_for_session.return_value = [
+            ChatMessage(id="m1", session_id=session_id, role="user", text="Earlier question"),
+            ChatMessage(id="m2", session_id=session_id, role="assistant", text="Earlier answer"),
+        ]
+        self.mock_embedding_client.embed_batch.return_value = [[0.1] * 384]
+        self.mock_chroma_repo.query.return_value = {"ids": [[valid_id]], "distances": [[0.2]]}
+        self.mock_event_repo.list.return_value = [
+            Event(id=valid_id, summary="Air defense intercept over Odesa.", status=EventStatus.SUMMARIZED)
+        ]
+        self.mock_llm_client.generate_grounded_answer.return_value = (
+            "Air defense systems intercepted drones over Odesa.",
+            [valid_id, "hallucinated_id_999"],
+            AnswerSource.QWEN_PRIMARY,
+        )
+
+        res = asyncio.run(self.service.chat_message("Tell me more about Odesa", session_id=session_id))
+
+        self.assertEqual(res["citations"], [valid_id])
+        call_kwargs = self.mock_llm_client.generate_grounded_answer.call_args.kwargs
+        self.assertEqual(len(call_kwargs["chat_history"]), 2)
+        self.assertFalse(call_kwargs["is_overview"])
+
 
 
 if __name__ == "__main__":

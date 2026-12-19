@@ -229,42 +229,109 @@ class StructuredEventFallback:
             "summary_source": SummarySource.STRUCTURED_FALLBACK,
         }
 
-    def answer_from_events(self, question: str, events: list[Any]) -> str:
-        """Generate an assistant answer grounded in retrieved event evidence."""
+    @staticmethod
+    def _clean_plain_summary(summary_text: str, max_sentences: int = 2) -> str:
+        """Strip boilerplate section headers and return the first few plain sentences."""
+        boilerplate_prefixes = (
+            "strategic context & geopolitical impact:",
+            "information assurance",
+            "executive assessment:",
+            "key facts & operational details:",
+            "timeline & operational progression:",
+        )
+        kept_paragraphs: list[str] = []
+        for para in summary_text.split("\n\n"):
+            p = para.strip()
+            if not p:
+                continue
+            lower_p = p.lower()
+            if lower_p.startswith("strategic context & geopolitical impact:") or lower_p.startswith("information assurance"):
+                continue
+            for prefix in boilerplate_prefixes:
+                if lower_p.startswith(prefix):
+                    p = p[len(prefix):].strip()
+                    break
+            if p:
+                kept_paragraphs.append(p)
+
+        joined = " ".join(kept_paragraphs) if kept_paragraphs else summary_text
+        # Strip inline boilerplate sections if paragraphs were not double-newline separated
+        joined = re.split(
+            r"\b(?:Strategic Context & Geopolitical Impact|Information Assurance(?:\s*&\s*Discrepancies)?)\s*:",
+            joined,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0].strip()
+        for prefix in boilerplate_prefixes:
+            if joined.lower().startswith(prefix):
+                joined = joined[len(prefix):].strip()
+                break
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", joined) if s.strip()]
+        if not sentences:
+            return summary_text.strip()
+        return " ".join(sentences[:max_sentences])
+
+    def answer_from_events(
+        self, question: str, events: list[Any], *, is_overview: bool = False
+    ) -> str:
+        """Generate a clear, plain-language assistant answer grounded in retrieved events."""
 
         if not events:
-            return "No verified military event or dispatch evidence was found matching the specific query parameters."
+            return "No verified military event or dispatch evidence was found matching your question."
 
-        # Select the event with highest token overlap with the user question
+        # Single specific event: preserve concise summary + any conflict note
+        if len(events) == 1 and not is_overview:
+            event = events[0]
+            summary_text = getattr(event, "summary", "") or ""
+            if not summary_text:
+                return "The retrieved event has stored evidence but no narrative summary yet."
+            parts = [summary_text]
+            if getattr(event, "conflicts", None):
+                statements = [
+                    c.get("uncertainty_statement")
+                    for c in event.conflicts
+                    if isinstance(c, dict) and c.get("uncertainty_statement")
+                ]
+                if statements:
+                    parts.append(statements[0])
+            return "\n\n".join(parts) if "\n\n" in summary_text else " ".join(parts)
+
+        # Multi-event or overview ("latest news"): format a simple bulleted digest
         q_tokens = {w.lower() for w in re.findall(r"\w+", question) if len(w) > 3}
-        best_event = events[0]
-        best_score = -1
+        ordered_events = list(events)
+        if not is_overview and q_tokens:
+            ordered_events.sort(
+                key=lambda ev: sum(
+                    1
+                    for tok in q_tokens
+                    if tok in f"{getattr(ev, 'summary', '')} {' '.join(getattr(ev, 'locations', []) or [])}".lower()
+                ),
+                reverse=True,
+            )
 
-        for ev in events:
-            score = 0
-            ev_text = f"{getattr(ev, 'summary', '')} {' '.join(getattr(ev, 'locations', []))} {getattr(ev, 'category', '')}".lower()
-            for token in q_tokens:
-                if token in ev_text:
-                    score += 1
-            if score > best_score:
-                best_score = score
-                best_event = ev
+        bullets: list[str] = []
+        for ev in ordered_events[:5]:
+            summary_text = getattr(ev, "summary", "") or ""
+            if not summary_text:
+                continue
+            plain = self._clean_plain_summary(summary_text, max_sentences=2)
+            latest_at = getattr(ev, "latest_article_at", None)
+            date_str = latest_at.strftime("%Y-%m-%d") if hasattr(latest_at, "strftime") else "Recent"
+            locs = [str(loc) for loc in (getattr(ev, "locations", None) or [])[:3] if loc]
+            loc_tag = f" ({', '.join(locs)})" if locs else ""
+            conflict_note = ""
+            if getattr(ev, "conflicts", None):
+                for c in ev.conflicts:
+                    if isinstance(c, dict) and c.get("uncertainty_statement"):
+                        conflict_note = f" Note: {c['uncertainty_statement']}"
+                        break
+            bullets.append(f"- [{date_str}{loc_tag}] {plain}{conflict_note}")
 
-        event = best_event
-        summary_text = getattr(event, "summary", "") or ""
-        if not summary_text:
-            return "The retrieved event has stored evidence but no narrative summary yet."
+        if not bullets:
+            return "The retrieved events have stored evidence but no narrative summaries yet."
 
-        parts = [summary_text]
-        if getattr(event, "conflicts", None):
-            statements = [
-                c.get("uncertainty_statement")
-                for c in event.conflicts
-                if isinstance(c, dict) and c.get("uncertainty_statement")
-            ]
-            if statements:
-                parts.append(statements[0])
-        return "\n\n".join(parts) if "\n\n" in summary_text else " ".join(parts)
+        header = "Here are the latest news updates in simple terms:" if is_overview else "Here is what was found across the matching news events:"
+        return header + "\n" + "\n".join(bullets)
 
     def _extract_numeric_claims(self, article: Any, claims: list[dict[str, Any]]) -> list[str]:
         text = f"{article.title}. {article.cleaned_text or ''}"

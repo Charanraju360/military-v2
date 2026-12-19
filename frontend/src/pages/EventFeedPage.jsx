@@ -3,14 +3,11 @@ import { apiClient } from "../api/client";
 import Navbar, { navigate } from "../components/Navbar";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
-import Card from "../components/ui/Card";
 import {
+  AlertTriangleIcon,
   CalendarIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   FilterIcon,
   LayersIcon,
-  RefreshIcon,
   SearchIcon,
 } from "../components/ui/Icons";
 
@@ -24,7 +21,6 @@ export default function EventFeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Filters
   const [category, setCategory] = useState(initialCategory);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -44,7 +40,6 @@ export default function EventFeedPage() {
       const data = await apiClient.fetchEvents(params);
       let items = data.items || [];
 
-      // Optional client-side keyword filtering if requested on feed
       if (keyword.trim()) {
         const lower = keyword.toLowerCase();
         items = items.filter(
@@ -81,13 +76,13 @@ export default function EventFeedPage() {
   };
 
   const categories = [
-    { value: "", label: "All Classifications" },
-    { value: "ATTACK", label: "Direct Action / Attacks" },
-    { value: "DRILL", label: "Military Drills & Exercises" },
-    { value: "GEOPOLITICS", label: "Geopolitical Developments" },
-    { value: "AGREEMENT", label: "Defense Pacts & Procurements" },
-    { value: "PEACE_DEAL", label: "Ceasefire & Negotiations" },
-    { value: "OTHER_MILITARY", label: "General Military Activity" },
+    { value: "", label: "All classifications" },
+    { value: "ATTACK", label: "Direct action and attacks" },
+    { value: "DRILL", label: "Military drills and exercises" },
+    { value: "GEOPOLITICS", label: "Geopolitical developments" },
+    { value: "AGREEMENT", label: "Defense pacts and procurements" },
+    { value: "PEACE_DEAL", label: "Ceasefire and negotiations" },
+    { value: "OTHER_MILITARY", label: "General military activity" },
   ];
 
   const handleResetFilters = () => {
@@ -100,82 +95,83 @@ export default function EventFeedPage() {
   };
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const hasFilters = Boolean(category || dateFrom || dateTo || keyword);
 
   return (
-    <div className="min-h-screen bg-[#F1E8C7] dark:bg-[#161912] text-[#242918] dark:text-[#F1E8C7] flex flex-col font-sans transition-colors">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-        {/* Page Context Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 pb-4 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-          <div>
-            <div className="text-[11px] font-mono uppercase text-[#6B7354] dark:text-[#9A947A]">
-              Intelligence Repository / Event Feed
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#242918] dark:text-[#F1E8C7] mt-1">
-              Clustered Intelligence Events
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <h1 className="font-serif text-xl font-light leading-tight tracking-tight text-ink sm:text-2xl">
+              Clustered intelligence events
             </h1>
-            <p className="text-xs sm:text-sm text-[#474F33] dark:text-[#D8CFB0] mt-1">
-              Multi-source synthesized event briefs generated from open-source military articles.
+            <p className="text-sm leading-relaxed text-ink-soft">
+              Multi-source synthesized event briefs generated from open-source
+              military articles.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 text-xs text-[#6B7354] dark:text-[#9A947A] font-mono">
-            <span>Showing {events.length} of {total} events</span>
+          <div className="whitespace-nowrap border border-line bg-surface px-3 py-1.5 text-xs font-medium tabular-nums text-ink-soft">
+            Showing {events.length} of {total} events
           </div>
         </div>
 
-        {/* Layout: Sidebar Filters + Main Events Feed */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-          {/* Filters Sidebar */}
-          <aside className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-5 space-y-5 shadow-[0_1px_2px_rgba(36,41,24,0.02)]">
-            <div className="flex items-center justify-between pb-2 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-              <div className="flex items-center space-x-1.5 text-xs font-semibold uppercase tracking-wider text-[#242918] dark:text-[#F1E8C7]">
-                <FilterIcon size={13} className="text-[#6B7354] dark:text-[#9A947A]" />
-                <span>Filters</span>
-              </div>
-              {(category || dateFrom || dateTo || keyword) && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="text-[11px] text-[#7A8747] dark:text-[#9CA764] hover:text-[#68753A] font-medium"
-                >
-                  Reset
-                </button>
-              )}
+        <section className="panel p-3.5 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <FilterIcon size={16} className="text-accent" />
+              <h2 className="font-serif text-sm font-medium tracking-tight text-ink">
+                Filter ledger
+              </h2>
             </div>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="rounded px-2.5 py-1 text-xs font-medium text-accent-strong transition-colors hover:bg-accent-tint hover:text-accent"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
 
-            {/* Keyword Search Filter */}
+          <div className="mt-3 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1.1fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_auto]">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-[#6B7354] dark:text-[#9A947A] block">
-                Filter by Keyword
+              <label htmlFor="feed-keyword" className="field-label">
+                Keyword
               </label>
               <div className="relative">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+                  <SearchIcon size={14} />
+                </span>
                 <input
-                  type="text"
-                  placeholder="e.g. naval, drone, radar..."
+                  id="feed-keyword"
+                  type="search"
+                  placeholder="Naval, drone, radar..."
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") loadEvents();
                   }}
-                  className="w-full bg-[#FCF9EF] dark:bg-[#191E15] border border-[#DDD2A8] dark:border-[#38412F] rounded-md px-3 py-1.5 text-xs text-[#242918] dark:text-[#F1E8C7] placeholder-[#7F8863] dark:placeholder-[#7C765E] focus:border-[#9CA764] focus:outline-none"
+                  className="field-input pl-9"
                 />
               </div>
             </div>
 
-            {/* Category Filter */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-[#6B7354] dark:text-[#9A947A] block">
+              <label htmlFor="feed-category" className="field-label">
                 Classification
               </label>
               <select
+                id="feed-category"
                 value={category}
                 onChange={(e) => {
                   setCategory(e.target.value);
                   setPage(1);
                 }}
-                className="w-full bg-[#FCF9EF] dark:bg-[#191E15] border border-[#DDD2A8] dark:border-[#38412F] rounded-md px-2.5 py-1.5 text-xs text-[#242918] dark:text-[#F1E8C7] focus:border-[#9CA764] focus:outline-none"
+                className="field-input"
               >
                 {categories.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -185,180 +181,183 @@ export default function EventFeedPage() {
               </select>
             </div>
 
-            {/* Date From */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-[#6B7354] dark:text-[#9A947A] block">
-                Date From
+              <label htmlFor="feed-date-from" className="field-label">
+                Date from
               </label>
               <input
+                id="feed-date-from"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => {
                   setDateFrom(e.target.value);
                   setPage(1);
                 }}
-                className="w-full bg-[#FCF9EF] dark:bg-[#191E15] border border-[#DDD2A8] dark:border-[#38412F] rounded-md px-2.5 py-1.5 text-xs text-[#242918] dark:text-[#F1E8C7] focus:border-[#9CA764] focus:outline-none"
+                className="field-input"
               />
             </div>
 
-            {/* Date To */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase text-[#6B7354] dark:text-[#9A947A] block">
-                Date To
+              <label htmlFor="feed-date-to" className="field-label">
+                Date to
               </label>
               <input
+                id="feed-date-to"
                 type="date"
                 value={dateTo}
                 onChange={(e) => {
                   setDateTo(e.target.value);
                   setPage(1);
                 }}
-                className="w-full bg-[#FCF9EF] dark:bg-[#191E15] border border-[#DDD2A8] dark:border-[#38412F] rounded-md px-2.5 py-1.5 text-xs text-[#242918] dark:text-[#F1E8C7] focus:border-[#9CA764] focus:outline-none"
+                className="field-input"
               />
             </div>
 
-            <div className="pt-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full"
-                onClick={loadEvents}
-              >
-                Apply Criteria
-              </Button>
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full lg:w-auto"
+              onClick={loadEvents}
+            >
+              Apply criteria
+            </Button>
+          </div>
+        </section>
+
+        {error && (
+          <div className="notice-danger flex items-start gap-2 p-4 text-sm">
+            <AlertTriangleIcon size={16} className="mt-0.5 shrink-0" />
+            <span>
+              <span className="font-medium">Error:</span> {error}
+            </span>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-serif text-base font-medium tracking-tight text-ink">
+              Event ledger
+            </h2>
+            <span className="text-xs text-muted">
+              Page {page} of {totalPages}
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="panel h-32 animate-pulse p-4">
+                  <div className="h-4 w-1/4 rounded bg-subtle" />
+                  <div className="mt-3 h-4 w-full rounded bg-subtle" />
+                  <div className="mt-2 h-4 w-5/6 rounded bg-subtle" />
+                </div>
+              ))}
             </div>
-          </aside>
-
-          {/* Main Events Feed Column */}
-          <div className="lg:col-span-3 space-y-4">
-            {error && (
-              <div className="bg-[#F7EBE8] dark:bg-[#2B1B19] border border-[#E8C7C1] dark:border-[#4E2B27] rounded-md p-4 text-xs text-[#8C3A35] dark:text-[#E58079]">
-                <span className="font-semibold">Error:</span> {error}
+          ) : events.length === 0 ? (
+            <div className="panel space-y-3 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded border border-line bg-subtle text-accent">
+                <LayersIcon size={18} />
               </div>
-            )}
-
-            {loading ? (
-              <div className="space-y-3">
-                {[1, 2, 3, 4].map((i) => (
-                  <div
-                    key={i}
-                    className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-5 h-36 animate-pulse space-y-3"
-                  >
-                    <div className="h-4 bg-[#F4ECCF] dark:bg-[#262C20] rounded w-1/4"></div>
-                    <div className="h-4 bg-[#F4ECCF] dark:bg-[#262C20] rounded w-full"></div>
-                    <div className="h-4 bg-[#F4ECCF] dark:bg-[#262C20] rounded w-5/6"></div>
-                  </div>
-                ))}
+              <h3 className="font-serif text-sm font-medium tracking-tight text-ink">
+                No intelligence events match these filters
+              </h3>
+              <p className="max-w-md text-sm leading-relaxed text-muted">
+                Adjust the classification or date filters, or run the pipeline
+                to ingest fresh open-source military reports.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResetFilters}
+                >
+                  Clear filters
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => navigate("/pipeline")}
+                >
+                  Pipeline control
+                </Button>
               </div>
-            ) : events.length === 0 ? (
-              <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-10 text-center space-y-3">
-                <div className="w-10 h-10 mx-auto rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#FCF9EF] dark:bg-[#252B1F] flex items-center justify-center text-[#6B7354] dark:text-[#9A947A]">
-                  <LayersIcon size={20} />
-                </div>
-                <h3 className="text-base font-serif font-medium text-[#242918] dark:text-[#F1E8C7]">
-                  No intelligence events match current criteria
-                </h3>
-                <p className="text-xs text-[#474F33] dark:text-[#D8CFB0] max-w-md mx-auto">
-                  Adjust your classification or date filters, or initiate a pipeline run to ingest fresh open-source military reports.
-                </p>
-                <div className="pt-2 flex justify-center space-x-2">
-                  <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                    Clear Filters
-                  </Button>
-                  <Button variant="primary" size="sm" onClick={() => navigate("/pipeline")}>
-                    Pipeline Control
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {events.map((evt) => {
-                  const title =
-                    evt.summary && evt.summary.length > 90
-                      ? evt.summary.slice(0, 90).replace(/\s+[^\s]*$/, "") + "..."
-                      : evt.summary || `Intelligence Event #${evt.id.slice(-6)}`;
-
-                  return (
-                    <article
-                      key={evt.id}
-                      onClick={() => navigate(`/events/${evt.id}`)}
-                      className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] hover:border-[#9CA764] dark:hover:border-[#9CA764] rounded-md p-5 shadow-[0_1px_2px_rgba(36,41,24,0.02)] transition-colors cursor-pointer group space-y-3"
-                    >
-                      {/* Top Metadata Line */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center space-x-2">
-                          <Badge variant={evt.category || "OTHER_MILITARY"}>
-                            {evt.category || "OTHER_MILITARY"}
-                          </Badge>
-                          <span className="text-[11px] font-mono text-[#6B7354] dark:text-[#9A947A]">
-                            {evt.article_count || 1}{" "}
-                            {evt.article_count === 1 ? "source article" : "source articles"}
-                          </span>
-                        </div>
-
-                        <div className="text-[11px] font-mono text-[#6B7354] dark:text-[#9A947A] flex items-center space-x-1">
-                          <CalendarIcon size={12} />
-                          <span>
-                            {formatDate(evt.latest_article_at || evt.first_article_at)}
-                          </span>
-                        </div>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {events.map((evt) => (
+                <button
+                  key={evt.id}
+                  type="button"
+                  onClick={() => navigate(`/events/${evt.id}`)}
+                  className="panel group block w-full overflow-hidden text-left transition-colors hover:border-accent"
+                >
+                  <div className="grid md:grid-cols-[148px_minmax(0,1fr)]">
+                    <div className="space-y-2 border-b border-line bg-subtle p-3.5 md:border-b-0 md:border-r">
+                      <Badge variant={evt.category || "OTHER_MILITARY"}>
+                        {evt.category || "OTHER_MILITARY"}
+                      </Badge>
+                      <div className="data-id block">
+                        REF {evt.id.slice(-6)}
                       </div>
+                      <div className="flex items-center gap-1.5 text-xs text-muted">
+                        <CalendarIcon size={13} />
+                        <span>
+                          {formatDate(
+                            evt.latest_article_at || evt.first_article_at
+                          )}
+                        </span>
+                      </div>
+                    </div>
 
-                      {/* Editorial Title */}
-                      <h2 className="text-base font-serif font-medium text-[#242918] dark:text-[#F1E8C7] group-hover:text-[#7A8747] dark:group-hover:text-[#9CA764] transition-colors leading-snug">
-                        {title}
-                      </h2>
-
-                      {/* Summary Excerpt */}
-                      <p className="text-xs sm:text-sm text-[#3D442C] dark:text-[#D8CFB0] leading-relaxed line-clamp-5 whitespace-pre-line">
-                        {evt.summary || "No collective summary text available."}
+                    <div className="flex flex-col justify-between gap-3 p-3.5 sm:p-4">
+                      <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">
+                        {evt.summary ||
+                          "No collective summary text available."}
                       </p>
 
-                      {/* Footer Actions & ID */}
-                      <div className="pt-3 border-t border-[#DDD2A8] dark:border-[#343B2A] flex items-center justify-between text-xs">
-                        <span className="font-mono text-[11px] text-[#6B7354] dark:text-[#9A947A]">
-                          REF: {evt.id}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
+                        <span className="text-muted">
+                          {evt.article_count || 1}{" "}
+                          {evt.article_count === 1
+                            ? "source article"
+                            : "source articles"}
                         </span>
-                        <span className="text-[#7A8747] dark:text-[#9CA764] group-hover:text-[#68753A] dark:group-hover:text-[#B2BE7E] font-medium flex items-center space-x-1 transition-colors">
-                          <span>Inspect Event Intelligence Report</span>
-                          <ChevronRightIcon size={13} />
+                        <span className="font-medium text-accent-strong transition-colors group-hover:text-accent">
+                          Inspect intelligence report
                         </span>
                       </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-4 border-t border-[#DDD2A8] dark:border-[#343B2A]">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeftIcon size={12} />
-                  <span>Previous</span>
-                </Button>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
 
-                <span className="text-xs font-mono text-[#5C6448] dark:text-[#A39B7C]">
-                  Page {page} of {totalPages}
-                </span>
+              <span className="text-xs font-medium tabular-nums text-muted">
+                Page {page} of {totalPages}
+              </span>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <span>Next</span>
-                  <ChevronRightIcon size={12} />
-                </Button>
-              </div>
-            )}
-          </div>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          )}
         </div>
       </main>
     </div>

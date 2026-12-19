@@ -10,25 +10,25 @@ export default function Button({
   ...props
 }) {
   const base =
-    "inline-flex items-center justify-center font-medium rounded transition-colors select-none focus:outline-none focus:ring-2 focus:ring-[#9CA764]/40 disabled:opacity-40 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-1.5 rounded-full font-normal transition-colors duration-150 select-none disabled:cursor-not-allowed disabled:opacity-45";
 
   const variants = {
     primary:
-      "bg-[#9CA764] hover:bg-[#8B9654] text-[#191F0E] dark:text-[#12160A] font-semibold border border-[#8C9755] shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
+      "bg-accent text-on-accent border border-transparent hover:bg-accent-strong",
     secondary:
-      "bg-[#FAF6E9] dark:bg-[#1F241A] hover:bg-[#F2EAC8] dark:hover:bg-[#282F21] text-[#242918] dark:text-[#F1E8C7] border border-[#DDD2A8] dark:border-[#343B2A] shadow-[0_1px_1px_rgba(0,0,0,0.02)]",
+      "bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-subtle",
     danger:
-      "bg-[#8C3A35] hover:bg-[#782E2A] text-white border border-[#782E2A] shadow-[0_1px_2px_rgba(0,0,0,0.05)]",
+      "bg-transparent text-danger border border-danger-line hover:bg-danger-soft",
     outline:
-      "bg-transparent hover:bg-[#9CA764]/10 dark:hover:bg-[#9CA764]/15 text-[#242918] dark:text-[#F1E8C7] border border-[#DDD2A8] dark:border-[#343B2A]",
+      "bg-transparent text-ink border border-line-strong hover:border-ink hover:bg-subtle",
     ghost:
-      "bg-transparent hover:bg-[#9CA764]/10 dark:hover:bg-[#9CA764]/15 text-[#3D442C] dark:text-[#D8CFB0]",
+      "bg-transparent text-ink-soft border border-transparent hover:bg-subtle hover:text-ink",
   };
 
   const sizes = {
-    sm: "px-2.5 py-1 text-xs gap-1.5",
-    md: "px-3.5 py-1.5 text-xs sm:text-sm gap-2",
-    lg: "px-4 py-2 text-sm gap-2",
+    sm: "min-h-8 px-3 py-1 text-xs",
+    md: "min-h-9 px-4 py-1.5 text-sm",
+    lg: "min-h-10 px-4 py-2 text-sm",
   };
 
   return (

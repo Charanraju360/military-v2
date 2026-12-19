@@ -3,7 +3,6 @@ import { apiClient } from "../api/client";
 import Navbar, { navigate } from "../components/Navbar";
 import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
-import Card from "../components/ui/Card";
 import {
   CalendarIcon,
   ChevronRightIcon,
@@ -81,38 +80,33 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1E8C7] dark:bg-[#161912] text-[#242918] dark:text-[#F1E8C7] flex flex-col font-sans transition-colors duration-200">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 pb-4 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-          <div>
-            <div className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] tracking-wider">
-              Intelligence Retrieval / Query Index
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#191F0E] dark:text-[#F1E8C7] mt-1">
-              Military OSINT Search
-            </h1>
-            <p className="text-xs sm:text-sm text-[#555C3E] dark:text-[#CBD1B4] mt-1">
-              Search across clustered military events using dense semantic vector embeddings or literal lexical matching.
-            </p>
-          </div>
+      <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="space-y-2 border-b border-line pb-4">
+          <h1 className="font-serif text-xl font-light leading-tight tracking-tight text-ink sm:text-2xl">
+            Military OSINT search
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted">
+            Search across clustered military events using dense semantic vector
+            embeddings or literal lexical matching.
+          </p>
         </div>
 
-        {/* Search Input Box & Controls */}
-        <section className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-5 shadow-sm space-y-4">
-          <form onSubmit={handleFormSubmit} className="flex gap-2">
+        <section className="panel space-y-4 p-3.5 sm:p-4">
+          <form onSubmit={handleFormSubmit} className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <span className="absolute left-3 top-2.5 text-[#6A734D] dark:text-[#B5BC94]">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
                 <SearchIcon size={16} />
               </span>
               <input
-                type="text"
-                placeholder="Search weapons, armed forces, drills, strikes, or regional theatres..."
+                type="search"
+                aria-label="Search intelligence events"
+                placeholder="Weapons, armed forces, drills, strikes, or regional theatres..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md pl-9 pr-3 py-2 text-xs sm:text-sm text-[#191F0E] dark:text-[#F1E8C7] placeholder-[#8C887B] focus:border-[#9CA764] focus:outline-none"
+                className="field-input pl-9"
               />
             </div>
             <Button type="submit" variant="primary" size="md">
@@ -120,114 +114,127 @@ export default function SearchPage() {
             </Button>
           </form>
 
-          {/* Mode Switch */}
-          <div className="flex items-center space-x-3 text-xs pt-1 border-t border-[#DDD2A8] dark:border-[#343B2A]">
-            <span className="font-mono uppercase text-[11px] text-[#6A734D] dark:text-[#B5BC94]">
-              Search Mode:
+          <div className="flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-xs font-medium text-ink-soft">
+              Search mode
             </span>
-            <div className="inline-flex rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#F1E8C7] dark:bg-[#161912] p-0.5">
+            <div
+              role="group"
+              aria-label="Search mode"
+              className="inline-flex w-fit rounded border border-line bg-subtle p-0.5"
+            >
               <button
                 type="button"
+                aria-pressed={mode === "semantic"}
                 onClick={() => handleModeToggle("semantic")}
-                className={`px-3 py-1 rounded text-xs transition-colors font-medium ${
+                className={`min-h-8 rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   mode === "semantic"
-                    ? "bg-[#FAF6E9] dark:bg-[#252B1F] text-[#191F0E] dark:text-[#F1E8C7] shadow-sm"
-                    : "text-[#6A734D] dark:text-[#B5BC94] hover:text-[#191F0E] dark:hover:text-[#F1E8C7]"
+                    ? "bg-accent text-on-accent"
+                    : "text-muted hover:text-ink"
                 }`}
               >
-                Semantic Vector Search
+                Semantic vector search
               </button>
               <button
                 type="button"
+                aria-pressed={mode === "keyword"}
                 onClick={() => handleModeToggle("keyword")}
-                className={`px-3 py-1 rounded text-xs transition-colors font-medium ${
+                className={`min-h-8 rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   mode === "keyword"
-                    ? "bg-[#FAF6E9] dark:bg-[#252B1F] text-[#191F0E] dark:text-[#F1E8C7] shadow-sm"
-                    : "text-[#6A734D] dark:text-[#B5BC94] hover:text-[#191F0E] dark:hover:text-[#F1E8C7]"
+                    ? "bg-accent text-on-accent"
+                    : "text-muted hover:text-ink"
                 }`}
               >
-                Keyword Text Search
+                Keyword text search
               </button>
             </div>
           </div>
         </section>
 
-        {/* Results Stream */}
         <div className="space-y-4">
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-5 h-28 animate-pulse space-y-2"
-                >
-                  <div className="h-4 bg-[#F1E8C7] dark:bg-[#252B1F] rounded w-1/4"></div>
-                  <div className="h-4 bg-[#F1E8C7] dark:bg-[#252B1F] rounded w-full"></div>
+                <div key={i} className="panel h-28 animate-pulse space-y-2 p-4">
+                  <div className="h-4 w-1/4 rounded bg-subtle" />
+                  <div className="h-4 w-full rounded bg-subtle" />
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div className="bg-[#FBEAE8] dark:bg-[#2A1E1E] border border-[#E8B4B4] dark:border-[#522525] rounded-md p-4 text-xs text-[#8C3A3A] dark:text-[#E07A7A]">
-              <span className="font-semibold">Search query error:</span> {error}
+            <div className="notice-danger p-4 text-sm">
+              <span className="font-medium">Search query error:</span> {error}
             </div>
           ) : query.trim() && results.length === 0 ? (
-            <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-10 text-center space-y-2">
-              <div className="w-10 h-10 mx-auto rounded border border-[#DDD2A8] dark:border-[#343B2A] bg-[#F1E8C7] dark:bg-[#161912] flex items-center justify-center text-[#6A734D] dark:text-[#9CA764]">
+            <div className="panel space-y-2 p-6 text-center">
+              <div className="mx-auto flex h-8 w-8 items-center justify-center rounded bg-accent-soft text-accent">
                 <SearchIcon size={20} />
               </div>
-              <h3 className="font-serif font-medium text-base text-[#191F0E] dark:text-[#F1E8C7]">
+              <h3 className="font-serif text-sm font-medium tracking-tight text-ink">
                 No matching intelligence events retrieved
               </h3>
-              <p className="text-xs text-[#555C3E] dark:text-[#CBD1B4] max-w-sm mx-auto">
-                No events matched "{query}" in {mode} mode. Try broadening terms or switching modes.
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
+                No events matched “{query}” in {mode} mode. Try broadening terms
+                or switching search modes.
+              </p>
+            </div>
+          ) : results.length === 0 ? (
+            <div className="panel space-y-3 p-6 text-center">
+              <div className="mx-auto flex h-8 w-8 items-center justify-center rounded bg-accent-soft text-accent">
+                <LayersIcon size={20} />
+              </div>
+              <h3 className="font-serif text-sm font-medium tracking-tight text-ink">
+                Start a query across the event index
+              </h3>
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
+                Enter a defence topic, actor, location, or system above to
+                retrieve matching clustered events.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {results.length > 0 && (
-                <div className="text-xs font-mono text-[#6A734D] dark:text-[#B5BC94] pb-1">
-                  Retrieved {total} result(s) for "{query}" via {mode} retrieval
-                </div>
-              )}
+              <div className="text-xs font-medium text-muted">
+                Retrieved {total} {total === 1 ? "result" : "results"} for “
+                {query}” via {mode} retrieval
+              </div>
 
               {results.map((item) => (
-                <article
+                <button
                   key={item.id}
+                  type="button"
                   onClick={() => navigate(`/events/${item.id}`)}
-                  className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] hover:border-[#9CA764] dark:hover:border-[#9CA764] rounded-md p-5 shadow-sm transition-colors cursor-pointer group space-y-2.5"
+                  className="panel group block w-full space-y-2.5 p-3.5 text-left transition-colors hover:border-accent"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={item.category || "OTHER_MILITARY"}>
                         {item.category || "OTHER_MILITARY"}
                       </Badge>
                       {item.relevance_score !== undefined && (
-                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F4EED9] dark:bg-[#252B1F] border border-[#DDD2A8] dark:border-[#343B2A] text-[#4F6830] dark:text-[#9CA764]">
-                          Relevance: {Math.round(item.relevance_score * 100)}%
+                        <span className="rounded border border-line bg-subtle px-2 py-0.5 text-xs font-medium tabular-nums text-accent-strong">
+                          Relevance {Math.round(item.relevance_score * 100)}%
                         </span>
                       )}
                     </div>
 
-                    <div className="text-[11px] font-mono text-[#6A734D] dark:text-[#B5BC94] flex items-center space-x-1">
-                      <CalendarIcon size={12} />
+                    <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">
+                      <CalendarIcon size={13} />
                       <span>{formatDate(item.latest_article_at)}</span>
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#191F0E] dark:text-[#F1E8C7] leading-relaxed line-clamp-5 whitespace-pre-line font-serif">
+                  <p className="line-clamp-4 whitespace-pre-line font-serif text-sm leading-relaxed text-ink-soft">
                     {item.summary}
                   </p>
 
-                  <div className="pt-2 border-t border-[#DDD2A8] dark:border-[#343B2A] flex items-center justify-between text-xs">
-                    <span className="font-mono text-[11px] text-[#6A734D] dark:text-[#B5BC94]">
-                      ID: #{item.id.slice(-6)}
-                    </span>
-                    <span className="text-[#4F6830] dark:text-[#9CA764] group-hover:text-[#384A22] dark:group-hover:text-[#B5BC94] font-medium flex items-center space-x-1">
-                      <span>View Intelligence Dossier</span>
-                      <ChevronRightIcon size={12} />
+                  <div className="flex items-center justify-between gap-3 border-t border-line pt-2.5 text-xs">
+                    <span className="data-id">ID #{item.id.slice(-6)}</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-accent-strong transition-colors group-hover:text-accent">
+                      <span>View intelligence dossier</span>
+                      <ChevronRightIcon size={13} />
                     </span>
                   </div>
-                </article>
+                </button>
               ))}
             </div>
           )}

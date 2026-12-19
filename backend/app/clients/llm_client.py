@@ -1,4 +1,4 @@
-"""LLM gateway for Qwen primary, OpenRouter secondary, and structured fallback paths."""
+"""LLM gateway for Mistral (Ollama) primary, OpenRouter secondary, and structured fallback paths."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class LLMClient:
     async def classify_topic(
         self, title: str, text: str, timeout: float | None = None
     ) -> tuple[bool, Category | None]:
-        """Classify ambiguous articles using Qwen then OpenRouter."""
+        """Classify ambiguous articles using Mistral (primary) then OpenRouter."""
 
         prompt = (
             "Classify this news article for a military/defense OSINT pipeline.\n"
@@ -106,15 +106,45 @@ class LLMClient:
         return None, None
 
     async def generate_grounded_answer(
-        self, question: str, event_evidence: list[dict[str, Any]], timeout: float | None = None
+        self,
+        question: str,
+        event_evidence: list[dict[str, Any]],
+        chat_history: list[dict[str, str]] | None = None,
+        is_overview: bool = False,
+        timeout: float | None = None,
     ) -> tuple[str | None, list[str], AnswerSource | None]:
-        """Generate an event-grounded assistant answer using provider fallback."""
+        """Generate an event-grounded, plain-language assistant answer using provider fallback."""
+
+        history_block = ""
+        if chat_history:
+            formatted_turns = [
+                f"{turn.get('role', 'user').upper()}: {str(turn.get('text', ''))[:300]}"
+                for turn in chat_history[-6:]
+                if turn.get("text")
+            ]
+            if formatted_turns:
+                history_block = "RECENT CONVERSATION:\n" + "\n".join(formatted_turns) + "\n\n"
+
+        overview_instruction = (
+            "The user is asking for the latest or overall news. Summarize ALL provided events "
+            "as a clean bulleted list ordered from newest to oldest, with 1-2 simple sentences per event "
+            "and the date/location.\n"
+            if is_overview
+            else ""
+        )
 
         prompt = (
-            "Answer the question using only the retrieved event evidence. "
-            "Mention conflicts or uncertainty when present. Return JSON only with fields: answer, citations.\n\n"
+            "You are a helpful news assistant. Answer the user's question using ONLY the retrieved event evidence below.\n"
+            "Rules:\n"
+            "1. Write in simple, clear, everyday language that anyone can easily understand (avoid dense military jargon).\n"
+            "2. Be concise and well-structured (use short bullet points when covering multiple events).\n"
+            "3. Mention dates, locations, and any conflicting figures or uncertainty if present in the evidence.\n"
+            "4. Only cite event IDs that appear in EVENT_EVIDENCE_JSON.\n"
+            f"{overview_instruction}\n"
+            f"{history_block}"
             f"QUESTION: {question}\n"
-            f"EVENT_EVIDENCE_JSON:\n{json.dumps(event_evidence, default=str)[:12000]}"
+            f"EVENT_EVIDENCE_JSON:\n{json.dumps(event_evidence, default=str)[:12000]}\n\n"
+            "Return valid JSON ONLY with fields: answer (string), citations (list of event id strings)."
         )
         for provider in self._available_providers(timeout):
             parsed = await self._chat_json(provider, prompt, temperature=0.2)

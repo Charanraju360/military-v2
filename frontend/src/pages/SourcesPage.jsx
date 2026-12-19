@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { apiClient } from "../api/client";
 import Navbar from "../components/Navbar";
 import Badge from "../components/ui/Badge";
@@ -6,12 +6,9 @@ import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import Table from "../components/ui/Table";
 import {
-  CheckIcon,
-  ExternalLinkIcon,
   PlusIcon,
   RefreshIcon,
   ShieldIcon,
-  SourcesIcon,
 } from "../components/ui/Icons";
 
 export default function SourcesPage() {
@@ -84,104 +81,131 @@ export default function SourcesPage() {
     }
   };
 
+  const activeCount = sources.filter((s) => s.active !== false).length;
+
   return (
-    <div className="min-h-screen bg-[#F1E8C7] dark:bg-[#161912] text-[#242918] dark:text-[#F1E8C7] flex flex-col font-sans transition-colors duration-200">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-3 pb-4 border-b border-[#DDD2A8] dark:border-[#343B2A]">
-          <div>
-            <div className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] tracking-wider">
-              Feed Registry / Defense Feeds
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#191F0E] dark:text-[#F1E8C7] mt-1">
-              Monitored Intelligence Sources
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-4 py-5 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 border-b border-line pb-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-3xl space-y-2">
+            <h1 className="font-serif text-xl font-light leading-tight tracking-tight text-ink sm:text-2xl">
+              Monitored intelligence sources
             </h1>
-            <p className="text-xs sm:text-sm text-[#555C3E] dark:text-[#CBD1B4] mt-1">
-              Configuration of open-source military news wires, RSS feeds, and defense portals ingested by the pipeline.
+            <p className="text-sm leading-relaxed text-muted">
+              Configure the open-source military news wires, RSS feeds, and
+              defense portals ingested by the pipeline.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Button variant="secondary" size="sm" onClick={loadSources}>
-              <RefreshIcon size={12} className={loading ? "animate-spin" : ""} />
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={loadSources}
+              disabled={loading}
+            >
+              <RefreshIcon
+                size={14}
+                className={loading ? "animate-spin" : ""}
+              />
               <span>Refresh</span>
             </Button>
-            <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
-              <PlusIcon size={13} />
-              <span>Add Source</span>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowAddModal(true)}
+            >
+              <PlusIcon size={14} />
+              <span>Add source</span>
             </Button>
           </div>
         </div>
 
-        {/* Notice on Database Wiping Preservations */}
-        <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-4 text-xs text-[#555C3E] dark:text-[#CBD1B4] flex items-start space-x-3 shadow-sm">
-          <ShieldIcon size={16} className="text-[#9CA764] mt-0.5 shrink-0" />
+        <div className="notice-accent flex items-start gap-2.5 p-3 text-xs">
+          <ShieldIcon size={16} className="mt-0.5 shrink-0" />
           <div className="leading-relaxed">
-            <span className="font-semibold text-[#191F0E] dark:text-[#F1E8C7]">
-              Persistent Source Configuration:
+            <span className="font-medium">
+              Persistent source configuration:
             </span>{" "}
-            Intelligence sources are strictly preserved across pipeline executions and database wipes. While articles, events, and vector indexes are refreshed on every run, configured sources remain permanently active.
+            Sources are preserved across pipeline executions and database wipes.
+            While articles, events, and vector indexes refresh on every run,
+            configured sources remain active.
           </div>
         </div>
 
-        {/* Content Table */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-sm font-medium tracking-tight text-ink">
+            Source registry
+          </h2>
+          <span className="rounded bg-subtle px-2.5 py-1 text-xs font-medium tabular-nums text-ink-soft">
+            {activeCount} active of {sources.length} configured
+          </span>
+        </div>
+
         {loading ? (
-          <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-8 animate-pulse h-48"></div>
+          <div className="panel h-32 animate-pulse p-4" />
         ) : error ? (
-          <div className="bg-[#FBEAE8] dark:bg-[#2A1E1E] border border-[#E8B4B4] dark:border-[#522525] rounded-md p-4 text-xs text-[#8C3A3A] dark:text-[#E07A7A]">
-            <span className="font-semibold">Error:</span> {error}
+          <div className="notice-danger p-4 text-sm">
+            <span className="font-medium">Error:</span> {error}
           </div>
         ) : sources.length === 0 ? (
-          <div className="bg-[#FAF6E9] dark:bg-[#1F241A] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md p-8 text-center text-xs text-[#6A734D] dark:text-[#CBD1B4] space-y-2">
-            <p className="font-medium text-[#191F0E] dark:text-[#F1E8C7]">No intelligence sources configured</p>
-            <p>Click "Add Source" to register an RSS or news feed for ingestion.</p>
+          <div className="panel space-y-2 p-6 text-center">
+            <h3 className="font-serif text-sm font-medium tracking-tight text-ink">
+              No intelligence sources configured
+            </h3>
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
+              Use the “Add source” button to register an RSS or news feed for
+              ingestion.
+            </p>
           </div>
         ) : (
           <Table>
             <thead>
-              <tr className="border-b border-[#DDD2A8] dark:border-[#343B2A] bg-[#F1E8C7] dark:bg-[#161912] text-[#6A734D] dark:text-[#B5BC94] font-mono text-[11px] uppercase">
-                <th className="p-3">Source Name</th>
-                <th className="p-3">Protocol Type</th>
-                <th className="p-3">Feed Endpoint URL</th>
-                <th className="p-3">Ingestion Status</th>
-                <th className="p-3 text-right">Action</th>
+              <tr className="border-b border-line bg-subtle text-xs text-ink-soft">
+                <th scope="col" className="p-2.5 font-medium">
+                  Source name
+                </th>
+                <th scope="col" className="p-2.5 font-medium">
+                  Protocol type
+                </th>
+                <th scope="col" className="p-2.5 font-medium">
+                  Feed endpoint URL
+                </th>
+                <th scope="col" className="p-2.5 font-medium">
+                  Ingestion status
+                </th>
+                <th scope="col" className="p-2.5 text-right font-medium">
+                  Action
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDD2A8] dark:divide-[#343B2A]">
+            <tbody className="divide-y divide-line">
               {sources.map((src) => (
-                <tr key={src.id} className="hover:bg-[#F4EED9] dark:hover:bg-[#252B1F] transition-colors">
-                  <td className="p-3 font-medium text-[#191F0E] dark:text-[#F1E8C7]">
-                    {src.name}
-                  </td>
-                  <td className="p-3 font-mono text-[11px] uppercase text-[#6A734D] dark:text-[#B5BC94]">
-                    <span className="px-1.5 py-0.5 rounded bg-[#F1E8C7] dark:bg-[#252B1F] border border-[#DDD2A8] dark:border-[#343B2A]">
+                <tr key={src.id} className="transition-colors hover:bg-subtle">
+                  <td className="p-2.5 font-medium text-ink">{src.name}</td>
+                  <td className="p-3">
+                    <span className="data-id inline-block rounded border border-line bg-subtle px-2 py-0.5">
                       {src.type}
                     </span>
                   </td>
-                  <td className="p-3 font-mono text-xs text-[#555C3E] dark:text-[#CBD1B4] max-w-sm truncate">
+                  <td className="max-w-sm truncate p-3 text-xs text-muted">
                     {src.url}
                   </td>
                   <td className="p-3">
                     {src.active !== false ? (
-                      <span className="inline-flex items-center space-x-1.5 text-xs text-[#4F6830] dark:text-[#9CA764] font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#4F6830] dark:bg-[#9CA764]" />
-                        <span>Active</span>
-                      </span>
+                      <Badge variant="active">Active</Badge>
                     ) : (
-                      <span className="inline-flex items-center space-x-1.5 text-xs text-[#8C887B] dark:text-[#7A7E6C] font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#8C887B] dark:bg-[#7A7E6C]" />
-                        <span>Disabled</span>
-                      </span>
+                      <Badge variant="inactive">Disabled</Badge>
                     )}
                   </td>
-                  <td className="p-3 text-right">
+                  <td className="p-2.5 text-right">
                     {src.active !== false && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-[#8C3A3A] dark:text-[#E07A7A] hover:bg-[#FBEAE8] dark:hover:bg-[#2A1E1E]"
+                        className="text-danger hover:bg-danger-soft"
                         onClick={() => handleDisableSource(src.id)}
                       >
                         Deactivate
@@ -194,41 +218,44 @@ export default function SourcesPage() {
           </Table>
         )}
 
-        {/* Add Source Modal */}
         <Modal
           open={showAddModal}
           onClose={() => setShowAddModal(false)}
-          title="Register Defense Intelligence Source"
+          title="Register defense intelligence source"
         >
           <form onSubmit={handleAddSubmit} className="space-y-4 pt-1">
             {modalError && (
-              <div className="bg-[#FBEAE8] dark:bg-[#2A1E1E] border border-[#E8B4B4] dark:border-[#522525] text-[#8C3A3A] dark:text-[#E07A7A] p-3 rounded text-xs">
-                {modalError}
-              </div>
+              <div className="notice-danger p-3 text-sm">{modalError}</div>
             )}
 
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block">
-                Source Provider Name
+            <div className="space-y-1.5">
+              <label htmlFor="source-name" className="field-label">
+                Source provider name
               </label>
               <input
+                id="source-name"
                 type="text"
                 required
                 placeholder="e.g. Reuters Defense News, Defense News"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md px-3 py-1.5 text-xs text-[#191F0E] dark:text-[#F1E8C7] placeholder-[#8C887B] focus:border-[#9CA764] focus:outline-none"
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
+                className="field-input"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block">
-                Protocol Type
+            <div className="space-y-1.5">
+              <label htmlFor="source-type" className="field-label">
+                Protocol type
               </label>
               <select
+                id="source-type"
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="w-full bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md px-2.5 py-1.5 text-xs text-[#191F0E] dark:text-[#F1E8C7] focus:border-[#9CA764] focus:outline-none"
+                onChange={(e) =>
+                  setFormData({ ...formData, type: e.target.value })
+                }
+                className="field-input"
               >
                 <option value="rss">RSS / Atom Feed</option>
                 <option value="api">REST API</option>
@@ -236,26 +263,38 @@ export default function SourcesPage() {
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase text-[#6A734D] dark:text-[#B5BC94] block">
-                Target Feed URL
+            <div className="space-y-1.5">
+              <label htmlFor="source-url" className="field-label">
+                Target feed URL
               </label>
               <input
+                id="source-url"
                 type="url"
                 required
                 placeholder="https://feeds.example.com/defense/rss.xml"
                 value={formData.url}
-                onChange={(e) => setFormData({ ...formData, url: e.target.value })}
-                className="w-full bg-[#FCF9EF] dark:bg-[#161912] border border-[#DDD2A8] dark:border-[#343B2A] rounded-md px-3 py-1.5 text-xs text-[#191F0E] dark:text-[#F1E8C7] placeholder-[#8C887B] focus:border-[#9CA764] focus:outline-none font-mono"
+                onChange={(e) =>
+                  setFormData({ ...formData, url: e.target.value })
+                }
+                className="field-input"
               />
             </div>
 
-            <div className="flex justify-end space-x-2 pt-3 border-t border-[#DDD2A8] dark:border-[#343B2A]">
-              <Button variant="outline" size="sm" onClick={() => setShowAddModal(false)}>
+            <div className="flex justify-end gap-2 border-t border-line pt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowAddModal(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-                {submitting ? "Registering..." : "Register Source"}
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={submitting}
+              >
+                {submitting ? "Registering…" : "Register source"}
               </Button>
             </div>
           </form>

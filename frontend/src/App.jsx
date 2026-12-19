@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
-import AnalysisPage from "./pages/AnalysisPage";
 import AssistantPage from "./pages/AssistantPage";
-import EntitiesPage from "./pages/EntitiesPage";
 import EventDetailPage from "./pages/EventDetailPage";
 import EventFeedPage from "./pages/EventFeedPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -13,8 +11,6 @@ const routes = [
   { matches: (path) => path === "/", Page: OverviewPage },
   { matches: (path) => path === "/events", Page: EventFeedPage },
   { matches: (path) => path.startsWith("/events/"), Page: EventDetailPage },
-  { matches: (path) => path === "/analysis", Page: AnalysisPage },
-  { matches: (path) => path === "/entities", Page: EntitiesPage },
   { matches: (path) => path === "/search", Page: SearchPage },
   { matches: (path) => path === "/assistant", Page: AssistantPage },
   { matches: (path) => path === "/sources", Page: SourcesPage },
